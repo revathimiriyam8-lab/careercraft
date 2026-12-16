@@ -177,3 +177,92 @@ export function exportResumeAsPdf(resume: ResumeData, includeContact = true): vo
         for (const exp of resume.experience) {
           ensureSpace(44);
           doc.setFont('helvetica', 'bold');
+          doc.setFontSize(10.5);
+          doc.setTextColor(...palette.ink);
+          doc.text(`${exp.role} — ${exp.company}`, margin, y);
+          const dateLabel = `${exp.startDate || ''} – ${exp.current ? 'Present' : exp.endDate || ''}`.trim();
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(9);
+          doc.setTextColor(...palette.muted);
+          doc.text([exp.location, dateLabel].filter(Boolean).join(' · '), pageWidth - margin, y, { align: 'right' });
+          y += 14;
+          for (const h of exp.highlights) {
+            if (h.trim()) {
+              drawWrapped(`•  ${h.trim()}`, 9.5, palette.ink, 'normal', 8, 1.35);
+            }
+          }
+          y += 8;
+        }
+        break;
+
+      case 'education':
+        if (resume.education.length === 0) return;
+        drawSectionHeading('Education');
+        for (const edu of resume.education) {
+          ensureSpace(32);
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(10);
+          doc.setTextColor(...palette.ink);
+          doc.text(`${edu.degree} — ${edu.institution}`, margin, y);
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(9);
+          doc.setTextColor(...palette.muted);
+          doc.text([edu.location, `${edu.startDate} – ${edu.endDate}`].filter(Boolean).join(' · '), pageWidth - margin, y, { align: 'right' });
+          y += 14;
+          if (edu.honors) {
+            drawWrapped(edu.honors, 9.2, palette.muted, 'italic', 0, 1.3);
+          }
+          y += 6;
+        }
+        break;
+
+      case 'skills':
+        if (resume.skills.length === 0) return;
+        drawSectionHeading('Skills & Capabilities');
+        drawWrapped(
+          resume.skills.map((s) => `${s.name} (${s.level})`).join('  ·  '),
+          9.5,
+          palette.ink,
+          'normal',
+          0,
+          1.45
+        );
+        y += 10;
+        break;
+
+      case 'projects':
+        if (resume.projects.length === 0) return;
+        drawSectionHeading('Selected Projects');
+        for (const p of resume.projects) {
+          ensureSpace(36);
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(10);
+          doc.setTextColor(...palette.ink);
+          doc.text([p.name, p.role].filter(Boolean).join(' — '), margin, y);
+          y += 13;
+          if (p.summary) drawWrapped(p.summary, 9.5, palette.ink);
+          if (p.impact) drawWrapped(`Outcome: ${p.impact}`, 9.2, palette.accent, 'bold');
+          y += 6;
+        }
+        break;
+
+      case 'certifications':
+        if (resume.certifications.length === 0) return;
+        drawSectionHeading('Certifications');
+        for (const cert of resume.certifications) {
+          drawWrapped(
+            `${cert.name} · ${cert.issuer}${cert.year ? ` (${cert.year})` : ''}${cert.credentialId ? ` · ID: ${cert.credentialId}` : ''}`,
+            9.5,
+            palette.ink
+          );
+        }
+        y += 8;
+        break;
+
+      case 'achievements':
+        if (resume.achievements.length === 0) return;
+        drawSectionHeading('Achievements & Recognition');
+        for (const a of resume.achievements) {
+          drawWrapped(`${a.title}${a.year ? ` (${a.year})` : ''} — ${a.context}`, 9.5, palette.ink);
+        }
+        y += 8;
