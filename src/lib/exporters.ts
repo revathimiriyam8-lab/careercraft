@@ -356,3 +356,92 @@ export function exportPortfolioAsPdf(portfolio: PortfolioData): void {
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(9);
     doc.setTextColor(138, 105, 46);
+    doc.text([proj.category, ...proj.tags].filter(Boolean).join(' · '), margin, y);
+    y += 14;
+    doc.setFontSize(10);
+    doc.setTextColor(31, 24, 26);
+    const sumLines = doc.splitTextToSize(proj.summary, maxWidth) as string[];
+    doc.text(sumLines, margin, y);
+    y += sumLines.length * 13.5 + 4;
+    if (proj.outcome) {
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(9.5);
+      doc.setTextColor(107, 29, 47);
+      doc.text(`Impact: ${proj.outcome}`, margin, y);
+      y += 14;
+    }
+    const safeProjectUrl = sanitizeExternalUrl(proj.liveUrl);
+    if (safeProjectUrl) {
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8.5);
+      doc.setTextColor(91, 78, 81);
+      doc.text(safeProjectUrl, margin, y);
+      y += 12;
+    }
+    y += 10;
+  }
+
+  if (portfolio.showSkills && portfolio.skills.length > 0) {
+    ensureSpace(48);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(11);
+    doc.setTextColor(107, 29, 47);
+    doc.text('CORE CAPABILITIES', margin, y);
+    y += 14;
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(10);
+    doc.setTextColor(31, 24, 26);
+    const skillLines = doc.splitTextToSize(portfolio.skills.join('  ·  '), maxWidth) as string[];
+    doc.text(skillLines, margin, y);
+    y += skillLines.length * 14 + 14;
+  }
+
+  if (portfolio.showAchievements && portfolio.achievements.length > 0) {
+    ensureSpace(48);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(11);
+    doc.setTextColor(107, 29, 47);
+    doc.text('RECOGNITION & ACHIEVEMENTS', margin, y);
+    y += 14;
+    for (const ach of portfolio.achievements) {
+      ensureSpace(28);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(10);
+      doc.setTextColor(31, 24, 26);
+      doc.text(`${ach.title}${ach.year ? ` (${ach.year})` : ''}`, margin, y);
+      y += 13;
+      if (ach.detail) {
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(9.5);
+        doc.setTextColor(91, 78, 81);
+        const detailLines = doc.splitTextToSize(ach.detail, maxWidth) as string[];
+        doc.text(detailLines, margin, y);
+        y += detailLines.length * 13 + 6;
+      }
+    }
+  }
+
+  doc.save(`${slugify(portfolio.displayName || 'portfolio')}-monograph.pdf`);
+}
+
+function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+export function exportPortfolioAsHtml(portfolio: PortfolioData): void {
+  const accentHex =
+    portfolio.accent === 'burgundy' ? '#6B1D2F' : portfolio.accent === 'gold' ? '#8A692E' : '#1F181A';
+  const bgHex =
+    portfolio.surface === 'ivory' ? '#FAF7F2' : portfolio.surface === 'parchment' ? '#F3EDE2' : '#FFFFFF';
+  const safeAvatar = sanitizeImageSrc(portfolio.avatarUrl);
+
+  const html = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
