@@ -1,0 +1,87 @@
+import React from 'react';
+import { ResumeData, ResumeSectionKey } from '../types/career';
+import { sanitizeExternalUrl } from '../lib/validation';
+
+interface ResumeSheetPreviewProps {
+  resume: ResumeData;
+  compact?: boolean;
+  includeContact?: boolean;
+}
+
+const SECTION_LABELS: Record<ResumeSectionKey, string> = {
+  summary: 'Professional Summary',
+  experience: 'Work Experience',
+  education: 'Education',
+  skills: 'Skills & Capabilities',
+  projects: 'Selected Projects',
+  certifications: 'Certifications',
+  achievements: 'Achievements',
+  languages: 'Languages',
+};
+
+export const ResumeSheetPreview: React.FC<ResumeSheetPreviewProps> = ({
+  resume,
+  compact = false,
+  includeContact = true,
+}) => {
+  const isBurgundy = resume.template === 'editorial-burgundy';
+  const isIvory = resume.template === 'ivory-classic';
+
+  const sheetBg = isIvory ? 'bg-[#FAF7F2]' : 'bg-white';
+  const accentText = isBurgundy
+    ? 'text-[#6B1D2F]'
+    : isIvory
+    ? 'text-[#8A692E]'
+    : 'text-slate-800';
+  const ruleBorder = isBurgundy
+    ? 'border-[#B6914D]'
+    : isIvory
+    ? 'border-[#B6914D]'
+    : 'border-slate-300';
+  const headingStyle = isBurgundy
+    ? 'font-editorial text-[#1F181A]'
+    : isIvory
+    ? 'font-editorial text-[#1F181A]'
+    : 'font-sans tracking-tight text-slate-900';
+
+  const contactItems = includeContact
+    ? [
+        resume.personal.email,
+        resume.personal.phone,
+        resume.personal.location,
+        resume.personal.website,
+        resume.personal.linkedin,
+      ].filter(Boolean)
+    : [];
+
+  const renderSection = (key: ResumeSectionKey) => {
+    switch (key) {
+      case 'summary':
+        if (!resume.summary.trim()) return null;
+        return (
+          <section key={key} className="space-y-1.5">
+            <h3 className={`text-[11px] font-semibold uppercase tracking-[0.14em] border-b border-[#E5DDD0] pb-1 ${accentText}`}>
+              {SECTION_LABELS[key]}
+            </h3>
+            <p className={`${compact ? 'text-[12px]' : 'text-[13px]'} leading-relaxed text-[#2C2325]`}>
+              {resume.summary}
+            </p>
+          </section>
+        );
+
+      case 'experience':
+        if (resume.experience.length === 0) return null;
+        return (
+          <section key={key} className="space-y-2.5">
+            <h3 className={`text-[11px] font-semibold uppercase tracking-[0.14em] border-b border-[#E5DDD0] pb-1 ${accentText}`}>
+              {SECTION_LABELS[key]}
+            </h3>
+            <div className="space-y-3">
+              {resume.experience.map((exp) => (
+                <div key={exp.id} className="space-y-1">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <div className={`${compact ? 'text-[12.5px]' : 'text-[13.5px]'} font-semibold text-[#1F181A]`}>
+                      {exp.role || 'Role'} <span className="font-normal text-[#5B4E51]">· {exp.company || 'Company'}</span>
+                    </div>
+                    <div className="font-mono text-[11px] tabular-nums text-[#5B4E51]">
+                      {[exp.location, `${exp.startDate || ''} – ${exp.current ? 'Present' : exp.endDate || ''}`.trim()]
