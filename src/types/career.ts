@@ -153,3 +153,81 @@ export interface InterviewRubric {
 
 export interface InterviewSession {
   id: string;
+  questionId: string;
+  questionPrompt: string;
+  category: InterviewCategory;
+  answerText: string;
+  durationSeconds: number;
+  targetSeconds: number;
+  rubric: InterviewRubric;
+  reflectionNotes: string;
+  createdAt: string;
+}
+
+export interface SkillAssessmentItem {
+  id: string;
+  name: string;
+  category: string;
+  currentLevel: number;
+  targetLevel: number;
+  evidenceNote: string;
+  updatedAt: string;
+}
+
+export type RoadmapPhase = '0–3 Months' | '3–6 Months' | '6–12 Months' | '1–3 Years';
+
+export interface RoadmapMilestone {
+  id: string;
+  phase: RoadmapPhase;
+  title: string;
+  description: string;
+  targetDate: string;
+  status: 'planned' | 'in_progress' | 'completed';
+}
+
+export interface LearningGoal {
+  id: string;
+  title: string;
+  resource: string;
+  category: string;
+  progress: number;
+  targetDate: string;
+  status: 'active' | 'completed';
+}
+
+export type ApplicationStage = 'saved' | 'applied' | 'screening' | 'interview' | 'offer' | 'archived';
+
+export interface JobApplication {
+  id: string;
+  company: string;
+  role: string;
+  location: string;
+  compensation: string;
+  stage: ApplicationStage;
+  appliedDate: string;
+  followUpDate: string;
+  resumeTitle: string;
+  url: string;
+  notes: string;
+}
+
+export interface CompanyResearchNote {
+  id: string;
+  company: string;
+  industry: string;
+  stageOrSize: string;
+  missionSummary: string;
+  cultureSignals: string;
+  keyProducts: string;
+  questionsToAsk: string;
+  updatedAt: string;
+}
+
+export interface NetworkingContact {
+  id: string;
+  name: string;
+  role: string;
+  company: string;
+  email: string;
+  relationship: string;
+  lastContacted: string;
