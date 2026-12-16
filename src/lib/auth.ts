@@ -188,3 +188,98 @@ export async function loginDemoStudio(): Promise<{
       fullName: 'Elena Vance',
       email: DEMO_ACCOUNT_EMAIL,
       passwordHash,
+      salt,
+      targetRole: 'Principal Product Strategist & Design Systems Lead',
+      location: 'San Francisco, CA',
+      createdAt: now,
+      updatedAt: now,
+      privacySettings: {
+        autoLockMinutes: 60,
+        includeContactInExports: true,
+        showActivityHistory: true,
+      },
+    };
+    const workspace = createSampleWorkspace(user.id);
+    await saveUser(user);
+    await saveWorkspace(workspace);
+  }
+
+  let workspace = await getWorkspace(user.id);
+  if (!workspace) {
+    workspace = createSampleWorkspace(user.id);
+    await saveWorkspace(workspace);
+  }
+
+  const session = persistSession(user, 7);
+  return { user, session, workspace };
+}
+
+export async function restoreSession(): Promise<{
+  user: UserProfile;
+  session: SessionData;
+  workspace: UserWorkspaceData;
+} | null> {
+  const session = getActiveSession();
+  if (!session) return null;
+
+  const user = await getUserById(session.userId);
+  if (!user) {
+    clearSession();
+    return null;
+  }
+
+  let workspace = await getWorkspace(user.id);
+  if (!workspace) {
+    workspace = createEmptyWorkspace(user);
+    await saveWorkspace(workspace);
+  }
+
+  return { user, session, workspace };
+}
+
+export async function updateUserProfile(
+  user: UserProfile,
+  updates: Partial<Pick<UserProfile, 'fullName' | 'targetRole' | 'location' | 'privacySettings'>>
+): Promise<UserProfile> {
+  const updated: UserProfile = {
+    ...user,
+    ...updates,
+    updatedAt: new Date().toISOString(),
+  };
+  await saveUser(updated);
+  const currentSession = getActiveSession();
+  if (currentSession && currentSession.userId === updated.id) {
+    persistSession(updated);
+  }
+  return updated;
+}
+
+export async function changeLocalPassword(
+  user: UserProfile,
+  currentPassword: string,
+  newPassword: string
+): Promise<UserProfile> {
+  const currentHash = await hashPassword(currentPassword, user.salt);
+  if (currentHash !== user.passwordHash) {
+    throw new Error('Current password is incorrect.');
+  }
+  const strength = validatePasswordStrength(newPassword);
+  if (!strength.valid) {
+    throw new Error(strength.message || 'New password is not strong enough.');
+  }
+  const newSalt = randomHex(12);
+  const newHash = await hashPassword(newPassword, newSalt);
+  const updated: UserProfile = {
+    ...user,
+    salt: newSalt,
+    passwordHash: newHash,
+    updatedAt: new Date().toISOString(),
+  };
+  await saveUser(updated);
+  return updated;
+}
+
+export async function deleteAccountPermanently(userId: string): Promise<void> {
+  await deleteUserAndWorkspace(userId);
+  clearSession();
+}
