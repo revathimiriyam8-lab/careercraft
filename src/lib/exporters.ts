@@ -266,3 +266,93 @@ export function exportResumeAsPdf(resume: ResumeData, includeContact = true): vo
           drawWrapped(`${a.title}${a.year ? ` (${a.year})` : ''} — ${a.context}`, 9.5, palette.ink);
         }
         y += 8;
+        break;
+
+      case 'languages':
+        if (resume.languages.length === 0) return;
+        drawSectionHeading('Languages');
+        drawWrapped(
+          resume.languages.map((l) => `${l.name} (${l.proficiency})`).join('  ·  '),
+          9.5,
+          palette.ink
+        );
+        y += 8;
+        break;
+    }
+  };
+
+  for (const key of resume.sectionOrder) {
+    renderSection(key);
+  }
+
+  doc.save(`${slugify(resume.title || resume.personal.fullName)}-resume.pdf`);
+}
+
+export function exportPortfolioAsPdf(portfolio: PortfolioData): void {
+  const doc = new jsPDF({ unit: 'pt', format: 'letter' });
+  const pageWidth = doc.internal.pageSize.getWidth();
+  const pageHeight = doc.internal.pageSize.getHeight();
+  const margin = 48;
+  const maxWidth = pageWidth - margin * 2;
+  let y = 56;
+
+  const ensureSpace = (needed: number) => {
+    if (y + needed > pageHeight - margin) {
+      doc.addPage();
+      y = margin;
+    }
+  };
+
+  doc.setFont('times', 'bold');
+  doc.setFontSize(24);
+  doc.setTextColor(31, 24, 26);
+  doc.text(portfolio.displayName || 'Portfolio', margin, y);
+  y += 22;
+
+  if (portfolio.headline) {
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(11);
+    doc.setTextColor(107, 29, 47);
+    const lines = doc.splitTextToSize(portfolio.headline, maxWidth) as string[];
+    doc.text(lines, margin, y);
+    y += lines.length * 15 + 6;
+  }
+
+  const meta = [portfolio.location, portfolio.email, portfolio.website].filter(Boolean).join('  ·  ');
+  if (meta) {
+    doc.setFontSize(9.5);
+    doc.setTextColor(91, 78, 81);
+    doc.text(meta, margin, y);
+    y += 16;
+  }
+
+  doc.setDrawColor(182, 145, 77);
+  doc.setLineWidth(1);
+  doc.line(margin, y, pageWidth - margin, y);
+  y += 20;
+
+  if (portfolio.bio) {
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(10);
+    doc.setTextColor(31, 24, 26);
+    const bioLines = doc.splitTextToSize(portfolio.bio, maxWidth) as string[];
+    doc.text(bioLines, margin, y);
+    y += bioLines.length * 14 + 18;
+  }
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(11);
+  doc.setTextColor(107, 29, 47);
+  doc.text('SELECTED WORK', margin, y);
+  y += 16;
+
+  for (const proj of portfolio.projects) {
+    ensureSpace(72);
+    doc.setFont('times', 'bold');
+    doc.setFontSize(13);
+    doc.setTextColor(31, 24, 26);
+    doc.text(`${proj.title} (${proj.year})`, margin, y);
+    y += 14;
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9);
+    doc.setTextColor(138, 105, 46);
