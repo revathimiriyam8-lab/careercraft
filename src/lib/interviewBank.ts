@@ -1,0 +1,57 @@
+import { InterviewQuestion } from '../types/career';
+
+export const BUILTIN_INTERVIEW_QUESTIONS: InterviewQuestion[] = [
+  // Technical
+  {
+    id: 'tech-1',
+    category: 'technical',
+    roleTrack: 'System & Product Architecture',
+    difficulty: 'Senior',
+    prompt: 'Walk through an architecture or technical decision you owned that required trading off delivery speed against long-term maintainability.',
+    guidance: 'Frame the constraints, options evaluated, measurable consequences, and what telemetry or tests confirmed the outcome.',
+    keySignals: ['Explicit trade-offs', 'Quantified outcome', 'Post-launch validation'],
+  },
+  {
+    id: 'tech-2',
+    category: 'technical',
+    roleTrack: 'Frontend & Client Systems',
+    difficulty: 'Intermediate',
+    prompt: 'How do you diagnose and resolve performance bottlenecks in a data-dense web application with real-time state updates?',
+    guidance: 'Cover profiling methodology (flamegraphs, render timelines), batching/virtualization strategies, and regression prevention.',
+    keySignals: ['Measurement before optimization', 'DOM/Memory awareness', 'Concrete metrics'],
+  },
+  {
+    id: 'tech-3',
+    category: 'technical',
+    roleTrack: 'Data & Reliability',
+    difficulty: 'Senior',
+    prompt: 'Describe how you design a client-first or distributed workflow to remain resilient under intermittent connectivity or partial failures.',
+    guidance: 'Discuss local persistence, idempotency, conflict resolution, and user-facing error recovery.',
+    keySignals: ['Failure mode taxonomy', 'Graceful degradation', 'Clear user feedback'],
+  },
+  {
+    id: 'tech-4',
+    category: 'technical',
+    roleTrack: 'Product Engineering',
+    difficulty: 'Intermediate',
+    prompt: 'How do you structure validation and automated testing across a multi-step user workflow so regressions are caught early?',
+    guidance: 'Distinguish unit tests on pure domain rules, integration tests on persistence, and critical path end-to-end checks.',
+    keySignals: ['Layered test pyramid', 'Schema boundaries', 'Edge case coverage'],
+  },
+  {
+    id: 'tech-5',
+    category: 'technical',
+    roleTrack: 'Design Systems & Accessibility',
+    difficulty: 'Intermediate',
+    prompt: 'What concrete standards do you enforce when building accessible, keyboard-navigable components for complex forms and data tables?',
+    guidance: 'Reference semantic landmarks, focus management, ARIA state attributes, contrast ratios, and reduced motion.',
+    keySignals: ['WCAG AA fluency', 'Keyboard parity', 'Screen reader semantics'],
+  },
+  {
+    id: 'tech-6',
+    category: 'technical',
+    roleTrack: 'Technical Leadership',
+    difficulty: 'Senior',
+    prompt: 'Explain a complex technical concept from your recent work to a non-technical executive stakeholder without losing accuracy.',
+    guidance: 'Anchor on business risk, cost, user impact, and decision levers rather than implementation minutiae.',
+    keySignals: ['Audience calibration', 'Zero jargon', 'Actionable framing'],
