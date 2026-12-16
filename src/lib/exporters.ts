@@ -445,3 +445,92 @@ export function exportPortfolioAsHtml(portfolio: PortfolioData): void {
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>${escapeHtml(portfolio.displayName)} — Portfolio</title>
+<style>
+  body { margin: 0; font-family: Georgia, serif; background: ${bgHex}; color: #1F181A; line-height: 1.6; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 56px 24px; }
+  header { border-bottom: 1px solid #E5DDD0; padding-bottom: 32px; margin-bottom: 40px; }
+  .hero-row { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+  .avatar { width: 84px; height: 84px; border-radius: 12px; object-fit: cover; border: 1px solid #E5DDD0; }
+  h1 { font-size: 40px; margin: 0 0 8px; font-weight: 600; }
+  .headline { font-family: system-ui, sans-serif; font-size: 18px; color: ${accentHex}; margin: 0 0 10px; }
+  .meta { font-family: system-ui, sans-serif; font-size: 13px; color: #5B4E51; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; }
+  .card { background: #FFFFFF; border: 1px solid #E5DDD0; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+  .card-img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-bottom: 1px solid #E5DDD0; }
+  .card-body { padding: 24px; }
+  .card h3 { margin: 0 0 6px; font-size: 20px; }
+  .kicker { font-family: system-ui, sans-serif; font-size: 12px; color: #8A692E; margin-bottom: 10px; }
+  .outcome { font-family: system-ui, sans-serif; font-size: 13px; font-weight: 600; color: ${accentHex}; margin-top: 10px; }
+  .link { display: inline-block; margin-top: 10px; font-family: system-ui, sans-serif; font-size: 12px; font-weight: 600; color: ${accentHex}; text-decoration: none; }
+  .section { margin-top: 48px; padding-top: 28px; border-top: 1px solid #E5DDD0; }
+  p { font-family: system-ui, sans-serif; font-size: 14px; color: #3D3335; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="hero-row">
+        ${safeAvatar ? `<img class="avatar" src="${escapeHtml(safeAvatar)}" alt="${escapeHtml(portfolio.displayName)}" />` : ''}
+        <div>
+          <h1>${escapeHtml(portfolio.displayName)}</h1>
+          <p class="headline">${escapeHtml(portfolio.headline)}</p>
+          <div class="meta">${[portfolio.location, portfolio.email, portfolio.website].filter(Boolean).map(escapeHtml).join(' · ')}</div>
+        </div>
+      </div>
+      ${portfolio.bio ? `<p style="margin-top:18px;max-width:68ch;">${escapeHtml(portfolio.bio)}</p>` : ''}
+    </header>
+    <section>
+      <h2 style="font-size:24px;margin-bottom:20px;">Selected Projects</h2>
+      <div class="grid">
+        ${portfolio.projects
+          .map((p) => {
+            const img = sanitizeImageSrc(p.imageUrl);
+            const live = sanitizeExternalUrl(p.liveUrl);
+            const kickerParts = [p.category, p.year, ...(p.tags || [])].filter(Boolean).map(escapeHtml);
+            return `<article class="card">
+          ${img ? `<img class="card-img" src="${escapeHtml(img)}" alt="${escapeHtml(p.title)}" />` : ''}
+          <div class="card-body">
+            <div class="kicker">${kickerParts.join(' · ')}</div>
+            <h3>${escapeHtml(p.title)}</h3>
+            <p>${escapeHtml(p.summary)}</p>
+            ${p.outcome ? `<div class="outcome">${escapeHtml(p.outcome)}</div>` : ''}
+            ${live ? `<a class="link" href="${escapeHtml(live)}" target="_blank" rel="noopener noreferrer">View Project &rarr;</a>` : ''}
+          </div>
+        </article>`;
+          })
+          .join('')}
+      </div>
+    </section>
+    ${
+      portfolio.showSkills && portfolio.skills.length > 0
+        ? `<section class="section">
+      <h2 style="font-size:22px;margin-bottom:10px;">Core Capabilities</h2>
+      <p>${portfolio.skills.map(escapeHtml).join(' · ')}</p>
+    </section>`
+        : ''
+    }
+    ${
+      portfolio.showAchievements && portfolio.achievements.length > 0
+        ? `<section class="section">
+      <h2 style="font-size:22px;margin-bottom:16px;">Recognition &amp; Achievements</h2>
+      <div class="grid">
+        ${portfolio.achievements
+          .map(
+            (a) => `<article class="card"><div class="card-body">
+          <div class="kicker">${escapeHtml(a.year)}</div>
+          <h3 style="font-size:17px;">${escapeHtml(a.title)}</h3>
+          ${a.detail ? `<p>${escapeHtml(a.detail)}</p>` : ''}
+        </div></article>`
+          )
+          .join('')}
+      </div>
+    </section>`
+        : ''
+    }
+  </div>
+</body>
+</html>`;
+
+  triggerDownload(`${slugify(portfolio.displayName || 'portfolio')}-site.html`, html, 'text/html;charset=utf-8');
+}
