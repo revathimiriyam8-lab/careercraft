@@ -125,3 +125,129 @@ export function validateImportedResume(
   }
   if (!Array.isArray(candidate.experience) || !Array.isArray(candidate.education)) {
     return { valid: false, error: 'Resume JSON must contain experience and education arrays.' };
+  }
+
+  const validOrder = Array.isArray(candidate.sectionOrder)
+    ? candidate.sectionOrder.filter((k): k is ResumeSectionKey => DEFAULT_SECTION_ORDER.includes(k as ResumeSectionKey))
+    : [];
+  const mergedOrder = Array.from(new Set([...validOrder, ...DEFAULT_SECTION_ORDER]));
+
+  const normalizedId =
+    options?.preserveId && typeof candidate.id === 'string' && candidate.id.trim()
+      ? candidate.id.trim()
+      : `res_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+
+  const normalized: ResumeData = {
+    id: normalizedId,
+    title: typeof candidate.title === 'string' && candidate.title.trim() ? candidate.title.trim() : `${candidate.personal.fullName || 'Untitled'} (Imported)`,
+    template:
+      candidate.template === 'editorial-burgundy' ||
+      candidate.template === 'ivory-classic' ||
+      candidate.template === 'executive-slate'
+        ? candidate.template
+        : 'editorial-burgundy',
+    sectionOrder: mergedOrder,
+    personal: {
+      fullName: candidate.personal.fullName ?? '',
+      jobTitle: candidate.personal.jobTitle ?? '',
+      email: candidate.personal.email ?? '',
+      phone: candidate.personal.phone ?? '',
+      location: candidate.personal.location ?? '',
+      website: candidate.personal.website ?? '',
+      linkedin: candidate.personal.linkedin ?? '',
+    },
+    summary: typeof candidate.summary === 'string' ? candidate.summary : '',
+    experience: candidate.experience,
+    education: candidate.education,
+    skills: Array.isArray(candidate.skills) ? candidate.skills : [],
+    projects: Array.isArray(candidate.projects) ? candidate.projects : [],
+    certifications: Array.isArray(candidate.certifications) ? candidate.certifications : [],
+    achievements: Array.isArray(candidate.achievements) ? candidate.achievements : [],
+    languages: Array.isArray(candidate.languages) ? candidate.languages : [],
+    updatedAt: typeof candidate.updatedAt === 'string' && candidate.updatedAt ? candidate.updatedAt : new Date().toISOString(),
+  };
+
+  return { valid: true, resume: normalized };
+}
+
+export function validateImportedPortfolio(payload: unknown): { valid: true; portfolio: PortfolioData } | { valid: false; error: string } {
+  if (!payload || typeof payload !== 'object') {
+    return { valid: false, error: 'Invalid JSON file: expected a portfolio object.' };
+  }
+  const p = payload as Partial<PortfolioData>;
+  if (typeof p.displayName !== 'string' || !Array.isArray(p.projects)) {
+    return { valid: false, error: 'Portfolio JSON must include displayName and a projects array.' };
+  }
+  return {
+    valid: true,
+    portfolio: {
+      displayName: p.displayName,
+      headline: typeof p.headline === 'string' ? p.headline : '',
+      bio: typeof p.bio === 'string' ? p.bio : '',
+      location: typeof p.location === 'string' ? p.location : '',
+      email: typeof p.email === 'string' ? p.email : '',
+      website: typeof p.website === 'string' ? p.website : '',
+      avatarUrl: typeof p.avatarUrl === 'string' ? p.avatarUrl : '',
+      layout: p.layout === 'bento' || p.layout === 'editorial' || p.layout === 'minimal' ? p.layout : 'editorial',
+      accent: p.accent === 'burgundy' || p.accent === 'gold' || p.accent === 'espresso' ? p.accent : 'burgundy',
+      surface: p.surface === 'ivory' || p.surface === 'white' || p.surface === 'parchment' ? p.surface : 'ivory',
+      showSkills: typeof p.showSkills === 'boolean' ? p.showSkills : true,
+      showAchievements: typeof p.showAchievements === 'boolean' ? p.showAchievements : true,
+      projects: p.projects,
+      skills: Array.isArray(p.skills) ? p.skills : [],
+      achievements: Array.isArray(p.achievements) ? p.achievements : [],
+      updatedAt: new Date().toISOString(),
+    },
+  };
+}
+
+export function validateImportedWorkspace(payload: unknown, userId: string): { valid: true; workspace: UserWorkspaceData } | { valid: false; error: string } {
+  if (!payload || typeof payload !== 'object') {
+    return { valid: false, error: 'Invalid workspace backup JSON.' };
+  }
+  const w = payload as Partial<UserWorkspaceData>;
+  if (!Array.isArray(w.resumes) || !w.portfolio) {
+    return { valid: false, error: 'Backup JSON is missing required resumes or portfolio records.' };
+  }
+
+  const normalizedResumes: ResumeData[] = [];
+  for (let i = 0; i < w.resumes.length; i++) {
+    const resResult = validateImportedResume(w.resumes[i], { preserveId: true });
+    if (!resResult.valid) {
+      return { valid: false, error: `Invalid resume entry #${i + 1} in backup: ${resResult.error}` };
+    }
+    normalizedResumes.push(resResult.resume);
+  }
+
+  const portfolioResult = validateImportedPortfolio(w.portfolio);
+  if (!portfolioResult.valid) {
+    return { valid: false, error: `Invalid portfolio in backup: ${portfolioResult.error}` };
+  }
+
+  const activeId =
+    typeof w.activeResumeId === 'string' && normalizedResumes.some((r) => r.id === w.activeResumeId)
+      ? w.activeResumeId
+      : normalizedResumes[0]?.id || '';
+
+  return {
+    valid: true,
+    workspace: {
+      userId,
+      resumes: normalizedResumes,
+      activeResumeId: activeId,
+      portfolio: portfolioResult.portfolio,
+      customQuestions: Array.isArray(w.customQuestions) ? w.customQuestions : [],
+      interviewSessions: Array.isArray(w.interviewSessions) ? w.interviewSessions : [],
+      skillAssessments: Array.isArray(w.skillAssessments) ? w.skillAssessments : [],
+      roadmapMilestones: Array.isArray(w.roadmapMilestones) ? w.roadmapMilestones : [],
+      learningGoals: Array.isArray(w.learningGoals) ? w.learningGoals : [],
+      applications: Array.isArray(w.applications) ? w.applications : [],
+      companyNotes: Array.isArray(w.companyNotes) ? w.companyNotes : [],
+      contacts: Array.isArray(w.contacts) ? w.contacts : [],
+      devActivities: Array.isArray(w.devActivities) ? w.devActivities : [],
+      achievements: Array.isArray(w.achievements) ? w.achievements : [],
+      activityHistory: Array.isArray(w.activityHistory) ? w.activityHistory : [],
+      updatedAt: new Date().toISOString(),
+    },
+  };
+}
