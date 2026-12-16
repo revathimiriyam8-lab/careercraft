@@ -93,3 +93,98 @@ export async function registerLocalUser(params: {
   location: string;
 }): Promise<{ user: UserProfile; session: SessionData; workspace: UserWorkspaceData }> {
   const fullName = params.fullName.trim();
+  const email = params.email.trim().toLowerCase();
+
+  if (fullName.length < 2) {
+    throw new Error('Please enter your full name (at least 2 characters).');
+  }
+  if (!isValidEmail(email)) {
+    throw new Error('Please enter a valid email address.');
+  }
+  const strength = validatePasswordStrength(params.password);
+  if (!strength.valid) {
+    throw new Error(strength.message || 'Password does not meet requirements.');
+  }
+
+  const existing = await getUserByEmail(email);
+  if (existing) {
+    throw new Error('A local account with this email already exists in this browser.');
+  }
+
+  const salt = randomHex(12);
+  const passwordHash = await hashPassword(params.password, salt);
+  const now = new Date().toISOString();
+
+  const user: UserProfile = {
+    id: `usr_${randomHex(8)}`,
+    fullName,
+    email,
+    passwordHash,
+    salt,
+    targetRole: params.targetRole.trim() || 'Product & Strategy Professional',
+    location: params.location.trim() || '',
+    createdAt: now,
+    updatedAt: now,
+    privacySettings: {
+      autoLockMinutes: 60,
+      includeContactInExports: true,
+      showActivityHistory: true,
+    },
+  };
+
+  const workspace = createEmptyWorkspace(user);
+  await saveUser(user);
+  await saveWorkspace(workspace);
+  const session = persistSession(user);
+
+  return { user, session, workspace };
+}
+
+export async function loginLocalUser(params: {
+  email: string;
+  password: string;
+  rememberDays?: number;
+}): Promise<{ user: UserProfile; session: SessionData; workspace: UserWorkspaceData }> {
+  const email = params.email.trim().toLowerCase();
+  if (!isValidEmail(email)) {
+    throw new Error('Please enter a valid email address.');
+  }
+  if (!params.password) {
+    throw new Error('Please enter your password.');
+  }
+
+  const user = await getUserByEmail(email);
+  if (!user) {
+    throw new Error('No local account matches that email in this browser.');
+  }
+
+  const candidateHash = await hashPassword(params.password, user.salt);
+  if (candidateHash !== user.passwordHash) {
+    throw new Error('Incorrect password. Local accounts cannot be recovered via email.');
+  }
+
+  let workspace = await getWorkspace(user.id);
+  if (!workspace) {
+    workspace = createEmptyWorkspace(user);
+    await saveWorkspace(workspace);
+  }
+
+  const session = persistSession(user, params.rememberDays ?? 7);
+  return { user, session, workspace };
+}
+
+export async function loginDemoStudio(): Promise<{
+  user: UserProfile;
+  session: SessionData;
+  workspace: UserWorkspaceData;
+}> {
+  let user = await getUserByEmail(DEMO_ACCOUNT_EMAIL);
+  if (!user) {
+    const salt = randomHex(12);
+    const passwordHash = await hashPassword(DEMO_ACCOUNT_PASSWORD, salt);
+    const now = new Date().toISOString();
+    user = {
+      id: 'usr_demo_elena_vance',
+      fullName: 'Elena Vance',
+      email: DEMO_ACCOUNT_EMAIL,
+      passwordHash,
