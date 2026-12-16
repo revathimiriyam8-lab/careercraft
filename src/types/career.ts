@@ -231,3 +231,80 @@ export interface NetworkingContact {
   email: string;
   relationship: string;
   lastContacted: string;
+  nextAction: string;
+  notes: string;
+}
+
+export interface DevActivityItem {
+  id: string;
+  title: string;
+  type: 'Course' | 'Workshop' | 'Mentorship' | 'Reading' | 'Conference';
+  hours: number;
+  date: string;
+  takeaway: string;
+  status: 'planned' | 'completed';
+}
+
+export interface AchievementRecord {
+  id: string;
+  title: string;
+  organization: string;
+  date: string;
+  impactMetric: string;
+  category: string;
+  description: string;
+}
+
+export interface ActivityLogEntry {
+  id: string;
+  area: 'Resume' | 'Portfolio' | 'Interview' | 'Planning' | 'Account';
+  action: string;
+  timestamp: string;
+}
+
+export interface PrivacySettings {
+  autoLockMinutes: number;
+  includeContactInExports: boolean;
+  showActivityHistory: boolean;
+}
+
+export interface UserProfile {
+  id: string;
+  fullName: string;
+  email: string;
+  passwordHash: string;
+  salt: string;
+  targetRole: string;
+  location: string;
+  createdAt: string;
+  updatedAt: string;
+  privacySettings: PrivacySettings;
+}
+
+export interface SessionData {
+  userId: string;
+  email: string;
+  fullName: string;
+  token: string;
+  issuedAt: string;
+  expiresAt: string;
+}
+
+export interface UserWorkspaceData {
+  userId: string;
+  resumes: ResumeData[];
+  activeResumeId: string;
+  portfolio: PortfolioData;
+  customQuestions: InterviewQuestion[];
+  interviewSessions: InterviewSession[];
+  skillAssessments: SkillAssessmentItem[];
+  roadmapMilestones: RoadmapMilestone[];
+  learningGoals: LearningGoal[];
+  applications: JobApplication[];
+  companyNotes: CompanyResearchNote[];
+  contacts: NetworkingContact[];
+  devActivities: DevActivityItem[];
+  achievements: AchievementRecord[];
+  activityHistory: ActivityLogEntry[];
+  updatedAt: string;
+}
