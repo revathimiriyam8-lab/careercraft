@@ -88,3 +88,92 @@ export function exportResumeAsPdf(resume: ResumeData, includeContact = true): vo
   let y = 52;
 
   const palette =
+    resume.template === 'editorial-burgundy'
+      ? { accent: [107, 29, 47] as [number, number, number], rule: [182, 145, 77] as [number, number, number], ink: [31, 24, 26] as [number, number, number], muted: [91, 78, 81] as [number, number, number] }
+      : resume.template === 'ivory-classic'
+      ? { accent: [138, 105, 46] as [number, number, number], rule: [182, 145, 77] as [number, number, number], ink: [31, 24, 26] as [number, number, number], muted: [91, 78, 81] as [number, number, number] }
+      : { accent: [30, 41, 59] as [number, number, number], rule: [148, 163, 184] as [number, number, number], ink: [15, 23, 42] as [number, number, number], muted: [71, 85, 105] as [number, number, number] };
+
+  const ensureSpace = (needed: number) => {
+    if (y + needed > pageHeight - margin) {
+      doc.addPage();
+      y = margin;
+    }
+  };
+
+  const drawWrapped = (text: string, fontSize: number, color: [number, number, number], fontStyle: 'normal' | 'bold' | 'italic' = 'normal', indent = 0, lineHeight = 1.38) => {
+    if (!text.trim()) return;
+    doc.setFont('helvetica', fontStyle);
+    doc.setFontSize(fontSize);
+    doc.setTextColor(...color);
+    const lines = doc.splitTextToSize(text, maxWidth - indent) as string[];
+    for (const line of lines) {
+      ensureSpace(fontSize * lineHeight + 2);
+      doc.text(line, margin + indent, y);
+      y += fontSize * lineHeight;
+    }
+  };
+
+  // Header
+  doc.setFont('times', 'bold');
+  doc.setFontSize(22);
+  doc.setTextColor(...palette.ink);
+  doc.text(resume.personal.fullName || 'Untitled Resume', margin, y);
+  y += 22;
+
+  if (resume.personal.jobTitle) {
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(11);
+    doc.setTextColor(...palette.accent);
+    doc.text(resume.personal.jobTitle, margin, y);
+    y += 16;
+  }
+
+  if (includeContact) {
+    const contactParts = [
+      resume.personal.email,
+      resume.personal.phone,
+      resume.personal.location,
+      resume.personal.website,
+      resume.personal.linkedin,
+    ].filter(Boolean);
+
+    if (contactParts.length > 0) {
+      drawWrapped(contactParts.join('  ·  '), 9, palette.muted, 'normal', 0, 1.35);
+      y += 4;
+    }
+  }
+
+  doc.setDrawColor(...palette.rule);
+  doc.setLineWidth(1.2);
+  doc.line(margin, y, pageWidth - margin, y);
+  y += 18;
+
+  const drawSectionHeading = (title: string) => {
+    ensureSpace(34);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(10);
+    doc.setTextColor(...palette.accent);
+    doc.text(title.toUpperCase(), margin, y);
+    y += 5;
+    doc.setDrawColor(229, 221, 208);
+    doc.setLineWidth(0.75);
+    doc.line(margin, y, pageWidth - margin, y);
+    y += 14;
+  };
+
+  const renderSection = (key: ResumeSectionKey) => {
+    switch (key) {
+      case 'summary':
+        if (!resume.summary.trim()) return;
+        drawSectionHeading('Professional Summary');
+        drawWrapped(resume.summary, 10, palette.ink);
+        y += 10;
+        break;
+
+      case 'experience':
+        if (resume.experience.length === 0) return;
+        drawSectionHeading('Work Experience');
+        for (const exp of resume.experience) {
+          ensureSpace(44);
+          doc.setFont('helvetica', 'bold');
