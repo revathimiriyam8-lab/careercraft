@@ -1,0 +1,127 @@
+import React from 'react';
+import { ArrowRight, CheckCircle2, Clock } from 'lucide-react';
+import { computeResumeCompletion } from '../lib/validation';
+import { ApplicationStage, UserProfile, UserWorkspaceData } from '../types/career';
+import { WorkspaceTab } from './AppShell';
+
+interface DashboardViewProps {
+  user: UserProfile;
+  workspace: UserWorkspaceData;
+  onNavigate: (tab: WorkspaceTab) => void;
+}
+
+const STAGE_ORDER: { key: ApplicationStage; label: string }[] = [
+  { key: 'saved', label: 'Saved' },
+  { key: 'applied', label: 'Applied' },
+  { key: 'screening', label: 'Screening' },
+  { key: 'interview', label: 'Interview' },
+  { key: 'offer', label: 'Offer' },
+];
+
+export const DashboardView: React.FC<DashboardViewProps> = ({ user, workspace, onNavigate }) => {
+  const activeResume =
+    workspace.resumes.find((r) => r.id === workspace.activeResumeId) || workspace.resumes[0];
+  const resumeCompletion = activeResume
+    ? computeResumeCompletion(activeResume)
+    : { percentage: 0, completedSections: 0, totalSections: 8, missingItems: ['Create your first resume'] };
+
+  const avgInterviewScore =
+    workspace.interviewSessions.length > 0
+      ? (
+          workspace.interviewSessions.reduce(
+            (sum, s) => sum + (s.rubric.clarity + s.rubric.structure + s.rubric.depth + s.rubric.relevance) / 4,
+            0
+          ) / workspace.interviewSessions.length
+        ).toFixed(1)
+      : '—';
+
+  const activeGoals = workspace.learningGoals.filter((g) => g.status === 'active');
+  const activeMilestones = workspace.roadmapMilestones.filter((m) => m.status !== 'completed');
+
+  const upcomingFollowUps = workspace.applications
+    .filter((a) => a.stage !== 'archived' && a.followUpDate)
+    .sort((a, b) => a.followUpDate.localeCompare(b.followUpDate))
+    .slice(0, 3);
+
+  return (
+    <div className="space-y-8">
+      {/* 1. Career Overview Header */}
+      <section className="bg-white border border-[#E5DDD0] rounded-xl p-6 md:p-7 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div className="space-y-1.5">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#8A692E]">
+            Career Overview
+          </p>
+          <h2 className="font-editorial text-2xl md:text-3xl font-semibold text-[#1F181A]">
+            Welcome back, {user.fullName}
+          </h2>
+          <p className="text-sm text-[#5B4E51]">
+            Target Focus: <span className="font-medium text-[#1F181A]">{user.targetRole || 'Not specified'}</span>
+            {user.location ? ` · ${user.location}` : ''}
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3 shrink-0">
+          <button
+            type="button"
+            onClick={() => onNavigate('resume')}
+            className="px-4 py-2 text-sm font-medium text-[#FAF7F2] bg-[#6B1D2F] hover:bg-[#4A111F] rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+          >
+            Edit Active Resume
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigate('interview')}
+            className="px-4 py-2 text-sm font-medium text-[#1F181A] bg-[#FAF7F2] border border-[#E5DDD0] hover:border-[#B6914D] rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+          >
+            Start Practice Session
+          </button>
+        </div>
+      </section>
+
+      {/* Primary KPI Strip */}
+      <section className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
+        {/* 2. Resume Completion Status */}
+        <div className="bg-white border border-[#E5DDD0] rounded-xl p-5 flex flex-col justify-between space-y-4">
+          <div className="space-y-1.5">
+            <div className="text-xs font-medium text-[#5B4E51]">Resume Completion</div>
+            <div className="font-editorial text-3xl font-semibold text-[#6B1D2F] tabular-nums">
+              {resumeCompletion.percentage}%
+            </div>
+            <p className="text-xs text-[#5B4E51] truncate">
+              {activeResume ? activeResume.title : 'No resume created'} ·{' '}
+              <span className="tabular-nums">
+                {resumeCompletion.completedSections}/{resumeCompletion.totalSections} sections
+              </span>
+            </p>
+          </div>
+          <div className="space-y-2">
+            <div className="h-1.5 w-full bg-[#F3EDE2] rounded-full overflow-hidden">
+              <div
+                className="h-full bg-[#6B1D2F] rounded-full transition-all"
+                style={{ width: `${resumeCompletion.percentage}%` }}
+              />
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigate('resume')}
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#6B1D2F] hover:underline cursor-pointer"
+            >
+              {resumeCompletion.missingItems.length > 0
+                ? `Next: ${resumeCompletion.missingItems[0]}`
+                : 'All core sections complete'}
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+
+        {/* 3. Portfolio Progress */}
+        <div className="bg-white border border-[#E5DDD0] rounded-xl p-5 flex flex-col justify-between space-y-4">
+          <div className="space-y-1.5">
+            <div className="text-xs font-medium text-[#5B4E51]">Portfolio Progress</div>
+            <div className="font-editorial text-3xl font-semibold text-[#1F181A] tabular-nums">
+              {workspace.portfolio.projects.length} Projects
+            </div>
+            <p className="text-xs text-[#5B4E51] capitalize">
+              Layout: {workspace.portfolio.layout} · Accent: {workspace.portfolio.accent}
+            </p>
+          </div>
