@@ -839,3 +839,143 @@ export const PortfolioBuilderView: React.FC<PortfolioBuilderViewProps> = ({
                   : portfolio.layout === 'bento'
                   ? 'grid grid-cols-1 md:grid-cols-3 gap-6'
                   : 'grid grid-cols-1 md:grid-cols-2 gap-8'
+              }
+            >
+              {portfolio.projects.map((proj, idx) =>
+                portfolio.layout === 'minimal' ? (
+                  <button
+                    key={proj.id}
+                    type="button"
+                    onClick={() => setLightboxProject(proj)}
+                    className="w-full py-5 text-left flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-black/[0.02] px-2 transition-colors cursor-pointer"
+                  >
+                    <div>
+                      <div className="text-xs text-[#8A692E]">
+                        {proj.category} · {proj.year}
+                      </div>
+                      <div className="font-editorial text-xl font-semibold text-[#1F181A]">
+                        {proj.title}
+                      </div>
+                    </div>
+                    <div className={`text-xs font-semibold ${accentTextClass}`}>{proj.outcome}</div>
+                  </button>
+                ) : (
+                  <button
+                    key={proj.id}
+                    type="button"
+                    onClick={() => setLightboxProject(proj)}
+                    className={`text-left bg-white border border-[#E5DDD0] rounded-xl overflow-hidden flex flex-col hover:border-[#B6914D] transition-colors cursor-pointer ${
+                      portfolio.layout === 'bento' && (proj.featured || idx === 0) ? 'md:col-span-2' : ''
+                    }`}
+                  >
+                    <div className="aspect-[16/10] bg-[#F3EDE2] overflow-hidden w-full">
+                      {proj.imageUrl ? (
+                        <img
+                          src={proj.imageUrl}
+                          alt={proj.title}
+                          referrerPolicy="no-referrer"
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center font-editorial text-xl text-[#6B1D2F]">
+                          {proj.title}
+                        </div>
+                      )}
+                    </div>
+                    <div className="p-6 space-y-2">
+                      <div className="text-xs text-[#8A692E]">
+                        {proj.category} · {proj.year}
+                        {proj.tags.length > 0 ? ` · ${proj.tags.join(' / ')}` : ''}
+                      </div>
+                      <h4 className="font-editorial text-2xl font-semibold text-[#1F181A]">{proj.title}</h4>
+                      <p className="text-sm text-[#5B4E51] leading-relaxed">{proj.summary}</p>
+                      {proj.outcome && (
+                        <p className={`text-xs font-semibold pt-2 ${accentTextClass}`}>{proj.outcome}</p>
+                      )}
+                    </div>
+                  </button>
+                )
+              )}
+            </div>
+            )}
+          </section>
+
+          {portfolio.showSkills && portfolio.skills.length > 0 && (
+            <section className="space-y-3 pt-4 border-t border-[#E5DDD0]">
+              <h3 className="font-editorial text-xl font-semibold text-[#1F181A]">Core Capabilities</h3>
+              <p className="text-sm text-[#2C2325] leading-relaxed">{portfolio.skills.join(' · ')}</p>
+            </section>
+          )}
+
+          {portfolio.showAchievements && portfolio.achievements.length > 0 && (
+            <section className="space-y-3 pt-4 border-t border-[#E5DDD0]">
+              <h3 className="font-editorial text-xl font-semibold text-[#1F181A]">Recognition</h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {portfolio.achievements.map((a) => (
+                  <div key={a.id} className="bg-white border border-[#E5DDD0] rounded-lg p-4 space-y-1">
+                    <div className="font-mono text-xs text-[#8A692E] tabular-nums">{a.year}</div>
+                    <div className="font-semibold text-sm text-[#1F181A]">{a.title}</div>
+                    <div className="text-xs text-[#5B4E51]">{a.detail}</div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+        </div>
+      )}
+
+      {/* Lightbox Project Modal */}
+      {lightboxProject && (
+        <div
+          className="fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+        >
+          <div className="bg-white border border-[#E5DDD0] rounded-2xl max-w-2xl w-full overflow-hidden shadow-xl">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-[#E5DDD0]">
+              <div className="text-xs text-[#8A692E] font-medium">
+                {lightboxProject.category} · {lightboxProject.year}
+              </div>
+              <button
+                type="button"
+                onClick={() => setLightboxProject(null)}
+                aria-label="Close project preview"
+                className="p-1.5 rounded-lg hover:bg-[#FAF7F2] cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            {lightboxProject.imageUrl && (
+              <div className="aspect-[16/9] bg-[#F3EDE2]">
+                <img
+                  src={lightboxProject.imageUrl}
+                  alt={lightboxProject.title}
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+            )}
+            <div className="p-6 space-y-3">
+              <h4 className="font-editorial text-2xl font-semibold text-[#1F181A]">{lightboxProject.title}</h4>
+              <p className="text-sm text-[#5B4E51] leading-relaxed">{lightboxProject.summary}</p>
+              {lightboxProject.outcome && (
+                <p className="text-sm font-semibold text-[#6B1D2F]">Impact: {lightboxProject.outcome}</p>
+              )}
+              {sanitizeExternalUrl(lightboxProject.liveUrl) && (
+                <a
+                  href={sanitizeExternalUrl(lightboxProject.liveUrl)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#6B1D2F] hover:underline pt-2"
+                >
+                  Open Case Study URL
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
