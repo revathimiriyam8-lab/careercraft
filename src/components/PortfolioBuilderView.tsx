@@ -279,3 +279,143 @@ export const PortfolioBuilderView: React.FC<PortfolioBuilderViewProps> = ({
                   rows={3}
                   placeholder="Short Biography"
                   value={portfolio.bio}
+                  onChange={(e) => updatePortfolio((p) => ({ ...p, bio: e.target.value }))}
+                  className="w-full px-3 py-2 text-sm bg-[#FAF7F2] border border-[#E5DDD0] rounded-lg"
+                />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <input
+                    type="text"
+                    placeholder="Location"
+                    value={portfolio.location}
+                    onChange={(e) => updatePortfolio((p) => ({ ...p, location: e.target.value }))}
+                    className="px-3 py-2 text-xs bg-[#FAF7F2] border border-[#E5DDD0] rounded-lg"
+                  />
+                  <div>
+                    <input
+                      type="email"
+                      placeholder="Public Contact Email"
+                      value={portfolio.email}
+                      onChange={(e) => updatePortfolio((p) => ({ ...p, email: e.target.value }))}
+                      className={`w-full px-3 py-2 text-xs bg-[#FAF7F2] border rounded-lg ${
+                        portfolio.email.trim() && !isValidEmail(portfolio.email)
+                          ? 'border-[#6B1D2F]'
+                          : 'border-[#E5DDD0]'
+                      }`}
+                    />
+                    {portfolio.email.trim() && !isValidEmail(portfolio.email) && (
+                      <p className="text-[11px] text-[#6B1D2F] mt-1">Enter a valid email address.</p>
+                    )}
+                  </div>
+                </div>
+                <div>
+                  <input
+                    type="text"
+                    placeholder="Website / Domain (e.g. https://elenavance.studio)"
+                    value={portfolio.website}
+                    onChange={(e) => updatePortfolio((p) => ({ ...p, website: e.target.value }))}
+                    className={`w-full px-3 py-2 text-xs bg-[#FAF7F2] border rounded-lg ${
+                      !isValidSafeUrlOrEmpty(portfolio.website) ? 'border-[#6B1D2F]' : 'border-[#E5DDD0]'
+                    }`}
+                  />
+                  {!isValidSafeUrlOrEmpty(portfolio.website) && (
+                    <p className="text-[11px] text-[#6B1D2F] mt-1">Enter a valid URL (https://...).</p>
+                  )}
+                </div>
+              </div>
+            </section>
+
+            {/* Colors & Layout Customization */}
+            <section className="bg-white border border-[#E5DDD0] rounded-xl p-5 space-y-4">
+              <h3 className="font-editorial text-xl font-semibold">Layout &amp; Visual Theme</h3>
+              <div className="grid grid-cols-3 gap-2">
+                {(['bento', 'editorial', 'minimal'] as PortfolioLayoutId[]).map((lay) => (
+                  <button
+                    key={lay}
+                    type="button"
+                    onClick={() => updatePortfolio((p) => ({ ...p, layout: lay }))}
+                    className={`py-2 text-xs font-medium capitalize rounded-lg border cursor-pointer ${
+                      portfolio.layout === lay
+                        ? 'bg-[#6B1D2F] text-[#FAF7F2] border-[#6B1D2F]'
+                        : 'bg-[#FAF7F2] text-[#5B4E51] border-[#E5DDD0]'
+                    }`}
+                  >
+                    {lay}
+                  </button>
+                ))}
+              </div>
+              <div className="grid grid-cols-3 gap-2">
+                {(['burgundy', 'gold', 'espresso'] as PortfolioAccentId[]).map((acc) => (
+                  <button
+                    key={acc}
+                    type="button"
+                    onClick={() => updatePortfolio((p) => ({ ...p, accent: acc }))}
+                    className={`py-2 text-xs font-medium capitalize rounded-lg border cursor-pointer ${
+                      portfolio.accent === acc
+                        ? 'border-[#1F181A] bg-[#F3EDE2] text-[#1F181A] font-semibold'
+                        : 'bg-white text-[#5B4E51] border-[#E5DDD0]'
+                    }`}
+                  >
+                    Accent: {acc}
+                  </button>
+                ))}
+              </div>
+              <div className="grid grid-cols-3 gap-2">
+                {(['ivory', 'white', 'parchment'] as PortfolioSurfaceId[]).map((surf) => (
+                  <button
+                    key={surf}
+                    type="button"
+                    onClick={() => updatePortfolio((p) => ({ ...p, surface: surf }))}
+                    className={`py-2 text-xs font-medium capitalize rounded-lg border cursor-pointer ${
+                      portfolio.surface === surf
+                        ? 'border-[#1F181A] bg-[#F3EDE2] text-[#1F181A] font-semibold'
+                        : 'bg-white text-[#5B4E51] border-[#E5DDD0]'
+                    }`}
+                  >
+                    Paper: {surf}
+                  </button>
+                ))}
+              </div>
+
+              <div className="flex flex-wrap gap-4 pt-2 text-xs text-[#1F181A]">
+                <label className="inline-flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={portfolio.showSkills}
+                    onChange={(e) => updatePortfolio((p) => ({ ...p, showSkills: e.target.checked }))}
+                  />
+                  Show Skills Section
+                </label>
+                <label className="inline-flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={portfolio.showAchievements}
+                    onChange={(e) =>
+                      updatePortfolio((p) => ({ ...p, showAchievements: e.target.checked }))
+                    }
+                  />
+                  Show Achievements
+                </label>
+              </div>
+            </section>
+
+            {/* Skills & Achievements */}
+            <section className="bg-white border border-[#E5DDD0] rounded-xl p-5 space-y-4">
+              <h3 className="font-editorial text-xl font-semibold">Portfolio Skills &amp; Achievements</h3>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (!newSkill.trim()) return;
+                  updatePortfolio((p) => ({ ...p, skills: [...p.skills, newSkill.trim()] }));
+                  setNewSkill('');
+                }}
+                className="flex gap-2"
+              >
+                <input
+                  type="text"
+                  value={newSkill}
+                  onChange={(e) => setNewSkill(e.target.value)}
+                  placeholder="Add capability (e.g. Design Systems)"
+                  className="flex-1 px-3 py-2 text-xs bg-[#FAF7F2] border border-[#E5DDD0] rounded-lg"
+                />
+                <button
+                  type="submit"
