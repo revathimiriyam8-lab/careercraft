@@ -126,3 +126,130 @@ export default function App() {
         setAuthNotice('');
         setPublicView('landing');
         pushUrl('/', false);
+      }
+    },
+    []
+  );
+
+  // Enforce session expiration (expiresAt timestamp) on focus, visibility change, and interval
+  useEffect(() => {
+    if (!session) return;
+    const verifySessionExpiry = () => {
+      const active = getActiveSession();
+      if (!active || active.userId !== session.userId) {
+        handleLogout('Your local session expired. Please sign in again.');
+      }
+    };
+    const interval = window.setInterval(verifySessionExpiry, 30000);
+    window.addEventListener('focus', verifySessionExpiry);
+    const onVis = () => {
+      if (document.visibilityState === 'visible') verifySessionExpiry();
+    };
+    document.addEventListener('visibilitychange', onVis);
+    return () => {
+      window.clearInterval(interval);
+      window.removeEventListener('focus', verifySessionExpiry);
+      document.removeEventListener('visibilitychange', onVis);
+    };
+  }, [session, handleLogout]);
+
+  // Enforce inactivity auto-lock from user privacy settings
+  useEffect(() => {
+    if (!user || !user.privacySettings.autoLockMinutes) return;
+    const timeoutMs = user.privacySettings.autoLockMinutes * 60 * 1000;
+    let timer = window.setTimeout(
+      () => handleLogout('Locked automatically after inactivity.'),
+      timeoutMs
+    );
+
+    const resetTimer = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(
+        () => handleLogout('Locked automatically after inactivity.'),
+        timeoutMs
+      );
+    };
+
+    const events = ['mousedown', 'keydown', 'scroll', 'touchstart'];
+    events.forEach((ev) => window.addEventListener(ev, resetTimer, { passive: true }));
+
+    return () => {
+      window.clearTimeout(timer);
+      events.forEach((ev) => window.removeEventListener(ev, resetTimer));
+    };
+  }, [user, handleLogout]);
+
+  const handleSelectTab = useCallback((tab: WorkspaceTab) => {
+    setActiveTab(tab);
+    pushUrl(TAB_TO_ROUTE[tab], false);
+  }, []);
+
+  const persistWorkspaceSafely = useCallback((data: UserWorkspaceData) => {
+    saveWorkspace(data)
+      .then(() => {
+        setStorageWarning('');
+      })
+      .catch((err) => {
+        setStorageWarning(
+          err instanceof Error
+            ? err.message
+            : 'Could not save changes to browser storage. Export a JSON backup to prevent data loss.'
+        );
+      });
+  }, []);
+
+  const handleUpdateWorkspace = useCallback(
+    (updater: (prev: UserWorkspaceData) => UserWorkspaceData, logAction?: string) => {
+      setWorkspace((prev) => {
+        if (!prev) return prev;
+        const nextBase = updater(prev);
+        const now = new Date().toISOString();
+        const area: UserWorkspaceData['activityHistory'][number]['area'] =
+          activeTab === 'resume'
+            ? 'Resume'
+            : activeTab === 'portfolio'
+            ? 'Portfolio'
+            : activeTab === 'interview'
+            ? 'Interview'
+            : activeTab === 'planning'
+            ? 'Planning'
+            : 'Account';
+
+        const activityHistory = logAction
+          ? [
+              { id: `act_${Date.now()}`, area, action: logAction, timestamp: now },
+              ...nextBase.activityHistory,
+            ].slice(0, 40)
+          : nextBase.activityHistory;
+
+        const next: UserWorkspaceData = {
+          ...nextBase,
+          activityHistory,
+          updatedAt: now,
+        };
+        setLastSavedAt(now);
+        persistWorkspaceSafely(next);
+        return next;
+      });
+    },
+    [activeTab, persistWorkspaceSafely]
+  );
+
+  const handleReplaceWorkspace = useCallback(
+    (nextWorkspace: UserWorkspaceData, logAction?: string) => {
+      const now = new Date().toISOString();
+      const stamped: UserWorkspaceData = {
+        ...nextWorkspace,
+        activityHistory: logAction
+          ? [
+              { id: `act_${Date.now()}`, area: 'Account' as const, action: logAction, timestamp: now },
+              ...nextWorkspace.activityHistory,
+            ].slice(0, 40)
+          : nextWorkspace.activityHistory,
+        updatedAt: now,
+      };
+      setWorkspace(stamped);
+      setLastSavedAt(now);
+      persistWorkspaceSafely(stamped);
+    },
+    [persistWorkspaceSafely]
