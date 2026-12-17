@@ -176,3 +176,92 @@ describe('CareerCraft Resume & Portfolio Calculations & Imports', () => {
 });
 
 describe('CareerCraft Local Authentication, Expiry & Persistence Lifecycle', () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  it('registers, prevents duplicates, logs in, persists edits, changes password, and deletes account', async () => {
+    const reg = await registerLocalUser({
+      fullName: 'Alex Rivera',
+      email: 'alex@studio.test',
+      password: 'Password123',
+      targetRole: 'Staff Engineer',
+      location: 'Seattle, WA',
+    });
+
+    expect(reg.user.email).toBe('alex@studio.test');
+    expect(getActiveSession()?.userId).toBe(reg.user.id);
+
+    // Persist workspace changes and reload
+    const updatedWs = {
+      ...reg.workspace,
+      portfolio: { ...reg.workspace.portfolio, website: 'https://alexrivera.dev' },
+    };
+    await saveWorkspace(updatedWs);
+    const reloaded = await getWorkspace(reg.user.id);
+    expect(reloaded?.portfolio.website).toBe('https://alexrivera.dev');
+
+    await expect(
+      registerLocalUser({
+        fullName: 'Alex Duplicate',
+        email: 'alex@studio.test',
+        password: 'Password123',
+        targetRole: '',
+        location: '',
+      })
+    ).rejects.toThrow();
+
+    clearSession();
+    expect(getActiveSession()).toBeNull();
+
+    await expect(
+      loginLocalUser({ email: 'alex@studio.test', password: 'WrongPassword1' })
+    ).rejects.toThrow();
+
+    const loggedIn = await loginLocalUser({
+      email: 'alex@studio.test',
+      password: 'Password123',
+    });
+    expect(loggedIn.user.id).toBe(reg.user.id);
+
+    const updatedUser = await changeLocalPassword(loggedIn.user, 'Password123', 'NewPass456');
+    clearSession();
+
+    const reLogged = await loginLocalUser({
+      email: 'alex@studio.test',
+      password: 'NewPass456',
+    });
+    expect(reLogged.user.id).toBe(updatedUser.id);
+
+    await deleteAccountPermanently(reLogged.user.id);
+    expect(getActiveSession()).toBeNull();
+    await expect(
+      loginLocalUser({ email: 'alex@studio.test', password: 'NewPass456' })
+    ).rejects.toThrow();
+  });
+
+  it('invalidates expired sessions cleanly', () => {
+    localStorage.setItem(
+      'careercraft_active_session',
+      JSON.stringify({
+        userId: 'usr_expired',
+        email: 'expired@studio.test',
+        fullName: 'Expired User',
+        token: 'tok',
+        issuedAt: new Date(Date.now() - 86400000).toISOString(),
+        expiresAt: new Date(Date.now() - 1000).toISOString(),
+      })
+    );
+    expect(getActiveSession()).toBeNull();
+    expect(localStorage.getItem('careercraft_active_session')).toBeNull();
+  });
+
+  it('provisions pre-populated sample studio on demo login', async () => {
+    const demo = await loginDemoStudio();
+    expect(demo.user.fullName).toBe('Elena Vance');
+    expect(demo.workspace.resumes.length).toBeGreaterThanOrEqual(2);
+    expect(demo.workspace.portfolio.projects.length).toBeGreaterThanOrEqual(2);
+    expect(demo.workspace.interviewSessions.length).toBeGreaterThanOrEqual(2);
+    expect(demo.workspace.applications.length).toBeGreaterThanOrEqual(3);
+  });
+});
