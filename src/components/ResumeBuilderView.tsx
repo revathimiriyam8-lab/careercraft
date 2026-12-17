@@ -829,3 +829,210 @@ export const ResumeBuilderView: React.FC<ResumeBuilderViewProps> = ({
                         placeholder="Institution"
                         value={edu.institution}
                         onChange={(e) =>
+                          updateActiveResume((r) => ({
+                            ...r,
+                            education: r.education.map((x) =>
+                              x.id === edu.id ? { ...x, institution: e.target.value } : x
+                            ),
+                          }))
+                        }
+                        className="px-3 py-2 text-sm bg-white border border-[#E5DDD0] rounded-lg"
+                      />
+                      <input
+                        type="text"
+                        placeholder="Location"
+                        value={edu.location}
+                        onChange={(e) =>
+                          updateActiveResume((r) => ({
+                            ...r,
+                            education: r.education.map((x) =>
+                              x.id === edu.id ? { ...x, location: e.target.value } : x
+                            ),
+                          }))
+                        }
+                        className="px-3 py-2 text-sm bg-white border border-[#E5DDD0] rounded-lg"
+                      />
+                      <div className="flex gap-2">
+                        <input
+                          type="text"
+                          placeholder="Start Year"
+                          value={edu.startDate}
+                          onChange={(e) =>
+                            updateActiveResume((r) => ({
+                              ...r,
+                              education: r.education.map((x) =>
+                                x.id === edu.id ? { ...x, startDate: e.target.value } : x
+                              ),
+                            }))
+                          }
+                          className="w-1/2 px-2.5 py-2 text-xs bg-white border border-[#E5DDD0] rounded-lg"
+                        />
+                        <input
+                          type="text"
+                          placeholder="End Year"
+                          value={edu.endDate}
+                          onChange={(e) =>
+                            updateActiveResume((r) => ({
+                              ...r,
+                              education: r.education.map((x) =>
+                                x.id === edu.id ? { ...x, endDate: e.target.value } : x
+                              ),
+                            }))
+                          }
+                          className="w-1/2 px-2.5 py-2 text-xs bg-white border border-[#E5DDD0] rounded-lg"
+                        />
+                      </div>
+                      <input
+                        type="text"
+                        placeholder="Honors / Thesis (optional)"
+                        value={edu.honors}
+                        onChange={(e) =>
+                          updateActiveResume((r) => ({
+                            ...r,
+                            education: r.education.map((x) =>
+                              x.id === edu.id ? { ...x, honors: e.target.value } : x
+                            ),
+                          }))
+                        }
+                        className="sm:col-span-2 px-3 py-2 text-sm bg-white border border-[#E5DDD0] rounded-lg"
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {activeTab === 'skills' && (
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-sm font-semibold">Skills ({activeResume.skills.length})</h3>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateActiveResume((r) => ({
+                        ...r,
+                        skills: [
+                          ...r.skills,
+                          { id: `sk_${Date.now()}`, name: '', category: 'Core', level: 'Core' },
+                        ],
+                      }))
+                    }
+                    className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-[#FAF7F2] bg-[#6B1D2F] rounded-lg cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    Add Skill
+                  </button>
+                </div>
+                <div className="space-y-2.5">
+                  {activeResume.skills.length === 0 && (
+                    <p className="text-xs text-[#5B4E51] bg-[#FAF7F2] border border-[#E5DDD0] rounded-lg p-4">
+                      No skills listed yet. Add at least three core competencies to strengthen your resume score.
+                    </p>
+                  )}
+                  {activeResume.skills.map((sk) => (
+                    <div key={sk.id} className="grid grid-cols-12 gap-2 items-center">
+                      <input
+                        type="text"
+                        placeholder="Skill name"
+                        value={sk.name}
+                        onChange={(e) =>
+                          updateActiveResume((r) => ({
+                            ...r,
+                            skills: r.skills.map((x) => (x.id === sk.id ? { ...x, name: e.target.value } : x)),
+                          }))
+                        }
+                        className="col-span-5 px-3 py-2 text-xs bg-[#FAF7F2] border border-[#E5DDD0] rounded-lg"
+                      />
+                      <input
+                        type="text"
+                        placeholder="Category"
+                        value={sk.category}
+                        onChange={(e) =>
+                          updateActiveResume((r) => ({
+                            ...r,
+                            skills: r.skills.map((x) =>
+                              x.id === sk.id ? { ...x, category: e.target.value } : x
+                            ),
+                          }))
+                        }
+                        className="col-span-3 px-2.5 py-2 text-xs bg-[#FAF7F2] border border-[#E5DDD0] rounded-lg"
+                      />
+                      <select
+                        value={sk.level}
+                        onChange={(e) =>
+                          updateActiveResume((r) => ({
+                            ...r,
+                            skills: r.skills.map((x) =>
+                              x.id === sk.id
+                                ? { ...x, level: e.target.value as 'Core' | 'Proficient' | 'Working' }
+                                : x
+                            ),
+                          }))
+                        }
+                        className="col-span-3 px-2 py-2 text-xs bg-[#FAF7F2] border border-[#E5DDD0] rounded-lg"
+                      >
+                        <option value="Core">Core</option>
+                        <option value="Proficient">Proficient</option>
+                        <option value="Working">Working</option>
+                      </select>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          updateActiveResume((r) => ({
+                            ...r,
+                            skills: r.skills.filter((x) => x.id !== sk.id),
+                          }))
+                        }
+                        aria-label="Remove skill"
+                        className="col-span-1 flex justify-center text-[#6B1D2F] cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'projects' && (
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-sm font-semibold">Projects ({activeResume.projects.length})</h3>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateActiveResume((r) => ({
+                        ...r,
+                        projects: [
+                          ...r.projects,
+                          { id: `prj_${Date.now()}`, name: '', role: '', url: '', summary: '', impact: '' },
+                        ],
+                      }))
+                    }
+                    className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-[#FAF7F2] bg-[#6B1D2F] rounded-lg cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    Add Project
+                  </button>
+                </div>
+                {activeResume.projects.length === 0 && (
+                  <p className="text-xs text-[#5B4E51] bg-[#FAF7F2] border border-[#E5DDD0] rounded-lg p-4">
+                    No projects added yet. Highlight key launches, architectures, or case studies.
+                  </p>
+                )}
+                {activeResume.projects.map((p) => {
+                  const projectUrlInvalid = !isValidSafeUrlOrEmpty(p.url);
+                  return (
+                  <div key={p.id} className="p-4 bg-[#FAF7F2] border border-[#E5DDD0] rounded-lg space-y-2.5">
+                    <div className="flex justify-end">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          updateActiveResume((r) => ({
+                            ...r,
+                            projects: r.projects.filter((x) => x.id !== p.id),
+                          }))
+                        }
+                        className="text-xs text-[#6B1D2F] hover:underline cursor-pointer"
+                      >
+                        Remove
