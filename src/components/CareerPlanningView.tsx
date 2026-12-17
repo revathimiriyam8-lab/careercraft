@@ -860,3 +860,218 @@ export const CareerPlanningView: React.FC<CareerPlanningViewProps> = ({
             </button>
             <input
               type="text"
+              placeholder="Evidence or practice plan note (optional)"
+              value={skillEvidence}
+              onChange={(e) => setSkillEvidence(e.target.value)}
+              className="md:col-span-6 px-3 py-2 text-xs bg-white border border-[#E5DDD0] rounded-lg"
+            />
+          </form>
+
+          <div className="divide-y divide-[#E5DDD0]">
+            {workspace.skillAssessments.length === 0 && (
+              <p className="text-xs text-[#5B4E51] py-6 text-center">
+                No competencies assessed yet. Add a skill above to track current vs. target proficiency gaps.
+              </p>
+            )}
+            {workspace.skillAssessments.map((s) => {
+              const gap = Math.max(0, s.targetLevel - s.currentLevel);
+              return (
+                <div key={s.id} className="py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                  <div className="space-y-1">
+                    <div className="text-sm font-semibold text-[#1F181A]">
+                      {s.name} <span className="text-xs font-normal text-[#8A692E]">· {s.category}</span>
+                    </div>
+                    {s.evidenceNote && <p className="text-xs text-[#5B4E51]">{s.evidenceNote}</p>}
+                  </div>
+                  <div className="flex items-center gap-4 shrink-0">
+                    <div className="flex items-center gap-2 text-xs">
+                      <span>Current:</span>
+                      <select
+                        value={s.currentLevel}
+                        onChange={(e) =>
+                          onUpdateWorkspace((prev) => ({
+                            ...prev,
+                            skillAssessments: prev.skillAssessments.map((x) =>
+                              x.id === s.id ? { ...x, currentLevel: Number(e.target.value) } : x
+                            ),
+                          }))
+                        }
+                        className="px-2 py-1 bg-[#FAF7F2] border border-[#E5DDD0] rounded font-mono"
+                      >
+                        {[1, 2, 3, 4, 5].map((n) => (
+                          <option key={n} value={n}>
+                            {n}
+                          </option>
+                        ))}
+                      </select>
+                      <span>/ Target {s.targetLevel}</span>
+                    </div>
+                    <span className="font-mono text-xs font-semibold text-[#6B1D2F] tabular-nums">
+                      Gap: {gap}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onUpdateWorkspace((prev) => ({
+                          ...prev,
+                          skillAssessments: prev.skillAssessments.filter((x) => x.id !== s.id),
+                        }))
+                      }
+                      aria-label="Remove skill"
+                      className="text-[#6B1D2F] cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* 4. COMPANY RESEARCH & NETWORKING CONTACTS */}
+      {subTab === 'research' && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+          {/* Company Research */}
+          <section className="bg-white border border-[#E5DDD0] rounded-xl p-5 space-y-5">
+            <h3 className="font-editorial text-xl font-semibold">Company Research Notes</h3>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!compName.trim()) return;
+                onUpdateWorkspace(
+                  (prev) => ({
+                    ...prev,
+                    companyNotes: [
+                      {
+                        id: `cn_${Date.now()}`,
+                        company: compName.trim(),
+                        industry: compIndustry.trim(),
+                        stageOrSize: compStage.trim(),
+                        missionSummary: compMission.trim(),
+                        cultureSignals: compCulture.trim(),
+                        keyProducts: compProducts.trim(),
+                        questionsToAsk: compQuestions.trim(),
+                        updatedAt: new Date().toISOString(),
+                      },
+                      ...prev.companyNotes,
+                    ],
+                  }),
+                  `Saved company research for ${compName.trim()}`
+                );
+                setCompName('');
+                setCompIndustry('');
+                setCompStage('');
+                setCompCulture('');
+                setCompProducts('');
+                setCompMission('');
+                setCompQuestions('');
+              }}
+              className="space-y-2.5 p-4 bg-[#FAF7F2] border border-[#E5DDD0] rounded-lg"
+            >
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <input
+                  type="text"
+                  required
+                  placeholder="Company Name *"
+                  value={compName}
+                  onChange={(e) => setCompName(e.target.value)}
+                  className="px-3 py-2 text-xs bg-white border border-[#E5DDD0] rounded-lg"
+                />
+                <input
+                  type="text"
+                  placeholder="Industry"
+                  value={compIndustry}
+                  onChange={(e) => setCompIndustry(e.target.value)}
+                  className="px-3 py-2 text-xs bg-white border border-[#E5DDD0] rounded-lg"
+                />
+                <input
+                  type="text"
+                  placeholder="Stage / Size"
+                  value={compStage}
+                  onChange={(e) => setCompStage(e.target.value)}
+                  className="px-3 py-2 text-xs bg-white border border-[#E5DDD0] rounded-lg"
+                />
+              </div>
+              <textarea
+                rows={2}
+                placeholder="Mission & strategic positioning..."
+                value={compMission}
+                onChange={(e) => setCompMission(e.target.value)}
+                className="w-full px-3 py-2 text-xs bg-white border border-[#E5DDD0] rounded-lg"
+              />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <input
+                  type="text"
+                  placeholder="Key Products / Initiatives"
+                  value={compProducts}
+                  onChange={(e) => setCompProducts(e.target.value)}
+                  className="px-3 py-2 text-xs bg-white border border-[#E5DDD0] rounded-lg"
+                />
+                <input
+                  type="text"
+                  placeholder="Culture & team signals"
+                  value={compCulture}
+                  onChange={(e) => setCompCulture(e.target.value)}
+                  className="px-3 py-2 text-xs bg-white border border-[#E5DDD0] rounded-lg"
+                />
+              </div>
+              <input
+                type="text"
+                placeholder="Questions to ask interviewers"
+                value={compQuestions}
+                onChange={(e) => setCompQuestions(e.target.value)}
+                className="w-full px-3 py-2 text-xs bg-white border border-[#E5DDD0] rounded-lg"
+              />
+              <button
+                type="submit"
+                className="w-full py-2 text-xs font-semibold text-[#FAF7F2] bg-[#6B1D2F] rounded-lg cursor-pointer"
+              >
+                Save Company Dossier
+              </button>
+            </form>
+
+            <div className="space-y-3">
+              {workspace.companyNotes.length === 0 && (
+                <p className="text-xs text-[#5B4E51] py-4 text-center">
+                  No company dossiers saved yet. Capture target company notes and interviewer questions above.
+                </p>
+              )}
+              {workspace.companyNotes.map((cn) => (
+                <div key={cn.id} className="p-4 bg-[#FAF7F2] border border-[#E5DDD0] rounded-lg space-y-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="font-semibold text-sm text-[#1F181A]">
+                      {cn.company}{' '}
+                      <span className="text-xs font-normal text-[#8A692E]">
+                        {[cn.industry, cn.stageOrSize].filter(Boolean).length > 0
+                          ? `· ${[cn.industry, cn.stageOrSize].filter(Boolean).join(' · ')}`
+                          : ''}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onUpdateWorkspace((prev) => ({
+                          ...prev,
+                          companyNotes: prev.companyNotes.filter((x) => x.id !== cn.id),
+                        }))
+                      }
+                      aria-label="Delete note"
+                      className="text-[#6B1D2F] cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                  {cn.missionSummary && <p className="text-xs text-[#2C2325]">{cn.missionSummary}</p>}
+                  {cn.keyProducts && (
+                    <p className="text-xs text-[#5B4E51]">
+                      <span className="font-medium text-[#1F181A]">Products:</span> {cn.keyProducts}
+                    </p>
+                  )}
+                  {cn.cultureSignals && (
+                    <p className="text-xs text-[#5B4E51]">
+                      <span className="font-medium text-[#1F181A]">Culture:</span> {cn.cultureSignals}
+                    </p>
+                  )}
+                  {cn.questionsToAsk && (
