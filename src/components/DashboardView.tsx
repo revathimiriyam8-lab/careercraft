@@ -251,3 +251,129 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ user, workspace, o
                 className="text-xs font-semibold text-[#6B1D2F] hover:underline cursor-pointer"
               >
                 Assess Skills
+              </button>
+            </div>
+
+            {workspace.skillAssessments.length > 0 ? (
+              <div className="space-y-3.5">
+                {workspace.skillAssessments.slice(0, 5).map((sk) => {
+                  const pct = Math.round((sk.currentLevel / 5) * 100);
+                  const targetPct = Math.round((sk.targetLevel / 5) * 100);
+                  return (
+                    <div key={sk.id} className="space-y-1.5">
+                      <div className="flex items-baseline justify-between gap-2 text-xs">
+                        <span className="font-medium text-[#1F181A]">
+                          {sk.name} <span className="text-[#5B4E51]">· {sk.category}</span>
+                        </span>
+                        <span className="font-mono tabular-nums text-[#5B4E51]">
+                          {sk.currentLevel}/5 → Target {sk.targetLevel}/5
+                        </span>
+                      </div>
+                      <div className="relative h-2 bg-[#F3EDE2] rounded-full overflow-hidden">
+                        <div
+                          className="absolute inset-y-0 left-0 bg-[#D6B97D]/60 rounded-full"
+                          style={{ width: `${targetPct}%` }}
+                        />
+                        <div
+                          className="relative h-full bg-[#6B1D2F] rounded-full"
+                          style={{ width: `${pct}%` }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <p className="text-xs text-[#5B4E51]">
+                No skills assessed yet. Visit Career Planning → Skill Assessment to benchmark your competencies.
+              </p>
+            )}
+          </section>
+        </div>
+
+        {/* Right Column: Career Goals + Activity History */}
+        <div className="lg:col-span-5 space-y-6">
+          {/* 7. Career Goals & Milestones */}
+          <section className="bg-white border border-[#E5DDD0] rounded-xl p-6 space-y-4">
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <h3 className="font-editorial text-xl font-semibold text-[#1F181A]">Career Goals &amp; Roadmap</h3>
+                <p className="text-xs text-[#5B4E51]">Active milestones and study objectives</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => onNavigate('planning')}
+                className="text-xs font-semibold text-[#6B1D2F] hover:underline cursor-pointer"
+              >
+                View Roadmap
+              </button>
+            </div>
+
+            {activeMilestones.length === 0 && activeGoals.length === 0 ? (
+              <p className="text-xs text-[#5B4E51]">
+                No active milestones or learning goals. Create your 3–12 month roadmap in Career Planning.
+              </p>
+            ) : (
+              <div className="space-y-4">
+                {activeMilestones.slice(0, 3).map((ms) => (
+                  <div key={ms.id} className="pb-3 border-b border-[#E5DDD0] last:border-b-0 last:pb-0 space-y-1">
+                    <div className="flex items-center justify-between gap-2 text-xs text-[#8A692E] font-medium">
+                      <span>{ms.phase}</span>
+                      <span className="font-mono tabular-nums">{ms.targetDate || 'Ongoing'}</span>
+                    </div>
+                    <div className="text-sm font-medium text-[#1F181A]">{ms.title}</div>
+                    <div className="text-xs text-[#5B4E51] capitalize">
+                      Status: {ms.status.replace('_', ' ')}
+                    </div>
+                  </div>
+                ))}
+
+                {activeGoals.slice(0, 2).map((goal) => (
+                  <div key={goal.id} className="pt-1 space-y-1.5">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-medium text-[#1F181A] truncate">{goal.title}</span>
+                      <span className="font-mono tabular-nums text-[#6B1D2F]">{goal.progress}%</span>
+                    </div>
+                    <div className="h-1.5 bg-[#F3EDE2] rounded-full overflow-hidden">
+                      <div className="h-full bg-[#8A692E] rounded-full" style={{ width: `${goal.progress}%` }} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+
+          {/* 8. Activity History */}
+          <section className="bg-white border border-[#E5DDD0] rounded-xl p-6 space-y-4">
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <h3 className="font-editorial text-xl font-semibold text-[#1F181A]">Activity History</h3>
+                <p className="text-xs text-[#5B4E51]">Recent studio updates stored locally</p>
+              </div>
+              <CheckCircle2 className="w-4 h-4 text-[#8A692E]" />
+            </div>
+
+            {!user.privacySettings.showActivityHistory ? (
+              <p className="text-xs text-[#5B4E51]">
+                Activity history display is paused in Account &amp; Privacy Settings.
+              </p>
+            ) : workspace.activityHistory.length === 0 ? (
+              <p className="text-xs text-[#5B4E51]">Your recent edits and practice logs will appear here.</p>
+            ) : (
+              <ul className="divide-y divide-[#E5DDD0]">
+                {workspace.activityHistory.slice(0, 6).map((entry) => (
+                  <li key={entry.id} className="py-2.5 space-y-0.5">
+                    <div className="text-sm text-[#1F181A]">{entry.action}</div>
+                    <div className="text-[11px] text-[#5B4E51] font-mono tabular-nums">
+                      {entry.area} · {new Date(entry.timestamp).toLocaleDateString()}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
+      </div>
+    </div>
+  );
+};
