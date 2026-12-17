@@ -195,3 +195,101 @@ export const AuthView: React.FC<AuthViewProps> = ({
                       id="auth-fullname"
                       type="text"
                       required
+                      value={fullName}
+                      onChange={(e) => setFullName(e.target.value)}
+                      placeholder="e.g. Jordan Mercer"
+                      className="w-full px-3.5 py-2.5 text-sm bg-[#FAF7F2] border border-[#E5DDD0] rounded-lg focus:outline-none focus:border-[#6B1D2F]"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="auth-role" className="block text-xs font-semibold text-[#1F181A] mb-1.5">
+                      Target Role
+                    </label>
+                    <input
+                      id="auth-role"
+                      type="text"
+                      value={targetRole}
+                      onChange={(e) => setTargetRole(e.target.value)}
+                      placeholder="e.g. Senior Product Engineer"
+                      className="w-full px-3.5 py-2.5 text-sm bg-[#FAF7F2] border border-[#E5DDD0] rounded-lg focus:outline-none focus:border-[#6B1D2F]"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="auth-location" className="block text-xs font-semibold text-[#1F181A] mb-1.5">
+                      Location
+                    </label>
+                    <input
+                      id="auth-location"
+                      type="text"
+                      value={location}
+                      onChange={(e) => setLocation(e.target.value)}
+                      placeholder="e.g. Chicago, IL"
+                      className="w-full px-3.5 py-2.5 text-sm bg-[#FAF7F2] border border-[#E5DDD0] rounded-lg focus:outline-none focus:border-[#6B1D2F]"
+                    />
+                  </div>
+                </div>
+              )}
+
+              <div>
+                <label htmlFor="auth-email" className="block text-xs font-semibold text-[#1F181A] mb-1.5">
+                  Email Address *
+                </label>
+                <input
+                  id="auth-email"
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="name@example.com"
+                  className="w-full px-3.5 py-2.5 text-sm bg-[#FAF7F2] border border-[#E5DDD0] rounded-lg focus:outline-none focus:border-[#6B1D2F]"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="auth-password" className="block text-xs font-semibold text-[#1F181A] mb-1.5">
+                  Password *
+                </label>
+                <input
+                  id="auth-password"
+                  type="password"
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder={mode === 'register' ? 'Minimum 8 chars, include letters & numbers' : 'Enter your local password'}
+                  className="w-full px-3.5 py-2.5 text-sm bg-[#FAF7F2] border border-[#E5DDD0] rounded-lg focus:outline-none focus:border-[#6B1D2F]"
+                />
+              </div>
+
+              {mode === 'login' && (
+                <div className="flex items-center justify-between pt-1">
+                  <label htmlFor="session-duration" className="text-xs text-[#5B4E51]">
+                    Keep local session active for
+                  </label>
+                  <select
+                    id="session-duration"
+                    value={rememberDays}
+                    onChange={(e) => setRememberDays(Number(e.target.value))}
+                    className="px-2.5 py-1.5 text-xs bg-[#FAF7F2] border border-[#E5DDD0] rounded-md text-[#1F181A]"
+                  >
+                    <option value={1}>24 hours</option>
+                    <option value={7}>7 days</option>
+                    <option value={30}>30 days</option>
+                  </select>
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={busy}
+                className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-[#FAF7F2] bg-[#6B1D2F] hover:bg-[#4A111F] rounded-lg transition-colors cursor-pointer disabled:opacity-60"
+              >
+                {mode === 'login' ? <Lock className="w-4 h-4" /> : <UserPlus className="w-4 h-4" />}
+                {busy ? 'Authenticating...' : mode === 'login' ? 'Sign In to Studio' : 'Create Local Account'}
+              </button>
+            </form>
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+};
