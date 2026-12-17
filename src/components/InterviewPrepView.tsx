@@ -465,3 +465,120 @@ export const InterviewPrepView: React.FC<InterviewPrepViewProps> = ({
                       Answer Drafting Workspace
                     </label>
                     <span className="font-mono text-[#5B4E51] tabular-nums">{wordCount} words</span>
+                  </div>
+                  <textarea
+                    id="interview-answer"
+                    rows={7}
+                    value={answerText}
+                    onChange={(e) => setAnswerText(e.target.value)}
+                    placeholder="Outline or draft your structured response here (Situation, Task, Action, Result or Architecture Trade-offs)..."
+                    className="w-full px-3.5 py-3 text-sm bg-[#FAF7F2] border border-[#E5DDD0] rounded-lg focus:outline-none focus:border-[#6B1D2F]"
+                  />
+                </div>
+
+                {/* Self-Evaluation Rubric */}
+                <div className="space-y-3 pt-2 border-t border-[#E5DDD0]">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-sm font-semibold text-[#1F181A]">Self-Evaluation Rubric (1–5)</h3>
+                    <span className="font-mono text-xs font-semibold text-[#6B1D2F] tabular-nums">
+                      Score: {rubric.clarity + rubric.structure + rubric.depth + rubric.relevance} / 20
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {(
+                      [
+                        { key: 'clarity', label: 'Clarity & Conciseness' },
+                        { key: 'structure', label: 'Narrative Structure (STAR)' },
+                        { key: 'depth', label: 'Technical / Role Depth' },
+                        { key: 'relevance', label: 'Outcome Relevance' },
+                      ] as { key: keyof InterviewRubric; label: string }[]
+                    ).map((dim) => (
+                      <div key={dim.key} className="p-3 bg-[#FAF7F2] border border-[#E5DDD0] rounded-lg space-y-2">
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="font-medium text-[#1F181A]">{dim.label}</span>
+                          <span className="font-mono font-semibold text-[#6B1D2F] tabular-nums">
+                            {rubric[dim.key]}/5
+                          </span>
+                        </div>
+                        <div className="flex gap-1">
+                          {[1, 2, 3, 4, 5].map((score) => (
+                            <button
+                              key={score}
+                              type="button"
+                              onClick={() => setRubric((prev) => ({ ...prev, [dim.key]: score }))}
+                              className={`flex-1 py-1 text-xs font-mono rounded cursor-pointer ${
+                                rubric[dim.key] === score
+                                  ? 'bg-[#6B1D2F] text-[#FAF7F2]'
+                                  : 'bg-white border border-[#E5DDD0] text-[#5B4E51]'
+                              }`}
+                            >
+                              {score}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <input
+                    type="text"
+                    value={reflectionNotes}
+                    onChange={(e) => setReflectionNotes(e.target.value)}
+                    placeholder="Reflection note for next attempt (e.g., trim setup by 20s, add exact metric)..."
+                    className="w-full px-3 py-2 text-xs bg-[#FAF7F2] border border-[#E5DDD0] rounded-lg"
+                  />
+                </div>
+
+                {statusMessage && (
+                  <div className="text-xs font-medium text-[#6B1D2F] bg-[#FAF7F2] border border-[#B6914D] px-3.5 py-2 rounded-lg">
+                    {statusMessage}
+                  </div>
+                )}
+
+                <div className="flex justify-end">
+                  <button
+                    type="submit"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-[#FAF7F2] bg-[#6B1D2F] hover:bg-[#4A111F] rounded-lg cursor-pointer"
+                  >
+                    <Save className="w-4 h-4" />
+                    Save Practice Attempt
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
+        </div>
+      ) : (
+        /* History & Progress Tab */
+        <div className="space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 bg-white border border-[#E5DDD0] rounded-xl p-4">
+            <span className="text-xs font-semibold text-[#5B4E51]">Filter Session History</span>
+            <div className="flex flex-wrap gap-1.5">
+              {(['all', 'technical', 'behavioral', 'hr'] as const).map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setHistoryCategoryFilter(cat)}
+                  className={`px-3 py-1 text-xs font-medium rounded-md capitalize cursor-pointer ${
+                    historyCategoryFilter === cat
+                      ? 'bg-[#6B1D2F] text-[#FAF7F2]'
+                      : 'bg-[#FAF7F2] text-[#5B4E51] border border-[#E5DDD0]'
+                  }`}
+                >
+                  {cat === 'hr' ? 'HR' : cat}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <section className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 bg-white border border-[#E5DDD0] rounded-xl p-5">
+            <div>
+              <div className="text-xs text-[#5B4E51]">Sessions Shown</div>
+              <div className="font-editorial text-2xl font-semibold text-[#6B1D2F] tabular-nums">
+                {filteredSessionCount}
+              </div>
+            </div>
+            <div>
+              <div className="text-xs text-[#5B4E51]">Overall Avg</div>
+              <div className="font-mono text-2xl font-semibold tabular-nums">
