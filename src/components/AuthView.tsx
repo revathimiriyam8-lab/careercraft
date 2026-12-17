@@ -97,3 +97,101 @@ export const AuthView: React.FC<AuthViewProps> = ({
 
       <main className="flex-1 max-w-[1040px] w-full mx-auto px-6 py-10 md:py-16 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
         <div className="lg:col-span-5 space-y-6">
+          <div className="space-y-3">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#8A692E]">
+              Protected Studio Access
+            </p>
+            <h1 className="font-editorial text-3xl font-semibold text-[#1F181A]">
+              {mode === 'login' ? 'Sign in to your career studio' : 'Create a local studio account'}
+            </h1>
+            <p className="text-sm text-[#5B4E51] leading-relaxed">
+              Your resumes, portfolio projects, interview recordings, and job applications are gated behind your local account session.
+            </p>
+          </div>
+
+          {/* Explicit Local Authentication Limitations Disclosure */}
+          <div className="bg-[#F3EDE2] border border-[#E5DDD0] rounded-xl p-5 space-y-2.5">
+            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-[#6B1D2F]">
+              <Info className="w-4 h-4 shrink-0" />
+              Local Authentication Disclosure
+            </div>
+            <ul className="text-xs text-[#5B4E51] space-y-1.5 leading-relaxed list-disc pl-4">
+              <li>Credentials are hashed client-side using Web Crypto SHA-256 and stored only in this browser&apos;s IndexedDB and LocalStorage.</li>
+              <li>There is no cloud backend: accounts do not sync across devices or browsers.</li>
+              <li>Forgotten passwords cannot be recovered via email. Clearing browser site data erases all local records—use JSON Backup in Account Settings regularly.</li>
+            </ul>
+          </div>
+
+          <div className="bg-white border border-[#E5DDD0] rounded-xl p-5 space-y-3">
+            <div className="space-y-1">
+              <div className="text-sm font-semibold text-[#1F181A]">Explore with Pre-Populated Sample Studio</div>
+              <p className="text-xs text-[#5B4E51]">
+                Sign in as <span className="font-medium text-[#1F181A]">Elena Vance</span> ({DEMO_ACCOUNT_EMAIL} /{' '}
+                <span className="font-mono">{DEMO_ACCOUNT_PASSWORD}</span>) with complete resumes, portfolio projects, interview logs, and job applications.
+              </p>
+            </div>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={handleDemoLogin}
+              className="w-full px-4 py-2.5 text-sm font-semibold text-[#6B1D2F] bg-[#FAF7F2] border border-[#B6914D] hover:bg-[#F3EDE2] rounded-lg transition-colors cursor-pointer disabled:opacity-60"
+            >
+              Open Sample Studio (Elena Vance)
+            </button>
+          </div>
+        </div>
+
+        <div className="lg:col-span-7">
+          <div className="bg-white border border-[#E5DDD0] rounded-xl p-6 md:p-8 space-y-6">
+            <div className="flex gap-1 p-1 bg-[#F3EDE2] rounded-lg">
+              <button
+                type="button"
+                onClick={() => {
+                  setMode('login');
+                  setError('');
+                  onModeChange?.('login');
+                }}
+                className={`flex-1 py-2 text-sm font-medium rounded-md transition-colors cursor-pointer ${
+                  mode === 'login' ? 'bg-white text-[#1F181A] shadow-sm' : 'text-[#5B4E51] hover:text-[#1F181A]'
+                }`}
+              >
+                Login
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMode('register');
+                  setError('');
+                  onModeChange?.('register');
+                }}
+                className={`flex-1 py-2 text-sm font-medium rounded-md transition-colors cursor-pointer ${
+                  mode === 'register' ? 'bg-white text-[#1F181A] shadow-sm' : 'text-[#5B4E51] hover:text-[#1F181A]'
+                }`}
+              >
+                Create Account
+              </button>
+            </div>
+
+            {notice && !error && (
+              <div role="status" className="p-3.5 rounded-lg bg-[#FAF7F2] border border-[#B6914D] text-xs font-medium text-[#6B1D2F]">
+                {notice}
+              </div>
+            )}
+
+            {error && (
+              <div role="alert" className="p-3.5 rounded-lg bg-[#6B1D2F]/8 border border-[#6B1D2F]/30 text-sm text-[#6B1D2F]">
+                {error}
+              </div>
+            )}
+
+            <form onSubmit={handleSubmit} className="space-y-4">
+              {mode === 'register' && (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="md:col-span-2">
+                    <label htmlFor="auth-fullname" className="block text-xs font-semibold text-[#1F181A] mb-1.5">
+                      Full Name *
+                    </label>
+                    <input
+                      id="auth-fullname"
+                      type="text"
+                      required
