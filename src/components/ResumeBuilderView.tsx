@@ -1244,3 +1244,210 @@ export const ResumeBuilderView: React.FC<ResumeBuilderViewProps> = ({
                 )}
                 {activeResume.achievements.map((a) => (
                   <div key={a.id} className="p-4 bg-[#FAF7F2] border border-[#E5DDD0] rounded-lg space-y-2.5">
+                    <div className="grid grid-cols-4 gap-2">
+                      <input
+                        type="text"
+                        placeholder="Achievement Title"
+                        value={a.title}
+                        onChange={(e) =>
+                          updateActiveResume((r) => ({
+                            ...r,
+                            achievements: r.achievements.map((x) =>
+                              x.id === a.id ? { ...x, title: e.target.value } : x
+                            ),
+                          }))
+                        }
+                        className="col-span-3 px-3 py-2 text-xs bg-white border border-[#E5DDD0] rounded-lg"
+                      />
+                      <input
+                        type="text"
+                        placeholder="Year"
+                        value={a.year}
+                        onChange={(e) =>
+                          updateActiveResume((r) => ({
+                            ...r,
+                            achievements: r.achievements.map((x) =>
+                              x.id === a.id ? { ...x, year: e.target.value } : x
+                            ),
+                          }))
+                        }
+                        className="col-span-1 px-2.5 py-2 text-xs bg-white border border-[#E5DDD0] rounded-lg"
+                      />
+                    </div>
+                    <input
+                      type="text"
+                      placeholder="Context & Impact"
+                      value={a.context}
+                      onChange={(e) =>
+                        updateActiveResume((r) => ({
+                          ...r,
+                          achievements: r.achievements.map((x) =>
+                            x.id === a.id ? { ...x, context: e.target.value } : x
+                          ),
+                        }))
+                      }
+                      className="w-full px-3 py-2 text-xs bg-white border border-[#E5DDD0] rounded-lg"
+                    />
+                    <div className="text-right">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          updateActiveResume((r) => ({
+                            ...r,
+                            achievements: r.achievements.filter((x) => x.id !== a.id),
+                          }))
+                        }
+                        className="text-xs text-[#6B1D2F] hover:underline cursor-pointer"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {activeTab === 'languages' && (
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-sm font-semibold">Languages ({activeResume.languages.length})</h3>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateActiveResume((r) => ({
+                        ...r,
+                        languages: [
+                          ...r.languages,
+                          { id: `lang_${Date.now()}`, name: '', proficiency: 'Professional' },
+                        ],
+                      }))
+                    }
+                    className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-[#FAF7F2] bg-[#6B1D2F] rounded-lg cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    Add Language
+                  </button>
+                </div>
+                {activeResume.languages.length === 0 && (
+                  <p className="text-xs text-[#5B4E51] bg-[#FAF7F2] border border-[#E5DDD0] rounded-lg p-4">
+                    No languages added yet. Add spoken or working languages and proficiency levels.
+                  </p>
+                )}
+                {activeResume.languages.map((lang) => (
+                  <div key={lang.id} className="grid grid-cols-12 gap-2 items-center">
+                    <input
+                      type="text"
+                      placeholder="Language"
+                      value={lang.name}
+                      onChange={(e) =>
+                        updateActiveResume((r) => ({
+                          ...r,
+                          languages: r.languages.map((x) =>
+                            x.id === lang.id ? { ...x, name: e.target.value } : x
+                          ),
+                        }))
+                      }
+                      className="col-span-6 px-3 py-2 text-xs bg-[#FAF7F2] border border-[#E5DDD0] rounded-lg"
+                    />
+                    <select
+                      value={lang.proficiency}
+                      onChange={(e) =>
+                        updateActiveResume((r) => ({
+                          ...r,
+                          languages: r.languages.map((x) =>
+                            x.id === lang.id
+                              ? {
+                                  ...x,
+                                  proficiency: e.target.value as
+                                    | 'Native'
+                                    | 'Fluent'
+                                    | 'Professional'
+                                    | 'Conversational',
+                                }
+                              : x
+                          ),
+                        }))
+                      }
+                      className="col-span-5 px-2.5 py-2 text-xs bg-[#FAF7F2] border border-[#E5DDD0] rounded-lg"
+                    >
+                      <option value="Native">Native</option>
+                      <option value="Fluent">Fluent</option>
+                      <option value="Professional">Professional</option>
+                      <option value="Conversational">Conversational</option>
+                    </select>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        updateActiveResume((r) => ({
+                          ...r,
+                          languages: r.languages.filter((x) => x.id !== lang.id),
+                        }))
+                      }
+                      aria-label="Remove language"
+                      className="col-span-1 flex justify-center text-[#6B1D2F] cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {activeTab === 'order' && (
+              <div className="space-y-3">
+                <p className="text-xs text-[#5B4E51]">
+                  Reorder how sections appear in both the Live Preview and exported PDF.
+                </p>
+                <div className="divide-y divide-[#E5DDD0] border border-[#E5DDD0] rounded-lg">
+                  {activeResume.sectionOrder.map((key, idx) => (
+                    <div key={key} className="px-4 py-2.5 flex items-center justify-between bg-[#FAF7F2]">
+                      <div className="flex items-center gap-3">
+                        <span className="font-mono text-xs text-[#8A692E] tabular-nums">
+                          {String(idx + 1).padStart(2, '0')}
+                        </span>
+                        <span className="text-sm font-medium text-[#1F181A]">{SECTION_NAMES[key]}</span>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          disabled={idx === 0}
+                          onClick={() => moveSection(idx, -1)}
+                          aria-label={`Move ${SECTION_NAMES[key]} up`}
+                          className="p-1.5 rounded bg-white border border-[#E5DDD0] disabled:opacity-35 cursor-pointer"
+                        >
+                          <ArrowUp className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          disabled={idx === activeResume.sectionOrder.length - 1}
+                          onClick={() => moveSection(idx, 1)}
+                          aria-label={`Move ${SECTION_NAMES[key]} down`}
+                          className="p-1.5 rounded bg-white border border-[#E5DDD0] disabled:opacity-35 cursor-pointer"
+                        >
+                          <ArrowDown className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Live Preview Pane */}
+        <div className={`xl:col-span-6 ${mobilePane === 'edit' ? 'hidden xl:block' : ''}`}>
+          <div className="xl:sticky xl:top-24 space-y-2">
+            <div className="flex items-center justify-between text-xs text-[#5B4E51]">
+              <span className="font-medium">Live Resume Preview</span>
+              {!includeContactInExports && (
+                <span className="text-[#6B1D2F]">Contact details hidden in exports (Privacy Setting)</span>
+              )}
+            </div>
+            <ResumeSheetPreview resume={activeResume} includeContact={includeContactInExports} />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
