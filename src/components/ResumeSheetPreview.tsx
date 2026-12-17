@@ -172,3 +172,90 @@ export const ResumeSheetPreview: React.FC<ResumeSheetPreviewProps> = ({
                       <p className={`${compact ? 'text-[11.5px]' : 'text-[12.5px]'} text-[#2C2325]`}>{p.summary}</p>
                     )}
                     {p.impact && (
+                      <p className={`text-[11.5px] font-medium ${accentText}`}>Outcome: {p.impact}</p>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        );
+
+      case 'certifications':
+        if (resume.certifications.length === 0) return null;
+        return (
+          <section key={key} className="space-y-1.5">
+            <h3 className={`text-[11px] font-semibold uppercase tracking-[0.14em] border-b border-[#E5DDD0] pb-1 ${accentText}`}>
+              {SECTION_LABELS[key]}
+            </h3>
+            <ul className="space-y-1">
+              {resume.certifications.map((c) => (
+                <li key={c.id} className="text-[12px] text-[#2C2325]">
+                  <span className="font-medium text-[#1F181A]">{c.name}</span> · {c.issuer}
+                  {c.year ? ` (${c.year})` : ''}
+                  {c.credentialId ? ` · ID: ${c.credentialId}` : ''}
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+
+      case 'achievements':
+        if (resume.achievements.length === 0) return null;
+        return (
+          <section key={key} className="space-y-1.5">
+            <h3 className={`text-[11px] font-semibold uppercase tracking-[0.14em] border-b border-[#E5DDD0] pb-1 ${accentText}`}>
+              {SECTION_LABELS[key]}
+            </h3>
+            <ul className="space-y-1">
+              {resume.achievements.map((a) => (
+                <li key={a.id} className="text-[12px] text-[#2C2325]">
+                  <span className="font-medium text-[#1F181A]">{a.title}</span>
+                  {a.year ? ` (${a.year})` : ''} — {a.context}
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+
+      case 'languages':
+        if (resume.languages.length === 0) return null;
+        return (
+          <section key={key} className="space-y-1.5">
+            <h3 className={`text-[11px] font-semibold uppercase tracking-[0.14em] border-b border-[#E5DDD0] pb-1 ${accentText}`}>
+              {SECTION_LABELS[key]}
+            </h3>
+            <p className="text-[12px] text-[#2C2325]">
+              {resume.languages.map((l) => `${l.name} (${l.proficiency})`).join(' · ')}
+            </p>
+          </section>
+        );
+    }
+  };
+
+  return (
+    <div
+      className={`${sheetBg} border border-[#E5DDD0] shadow-sm rounded-lg ${
+        compact ? 'p-6 space-y-4' : 'p-8 md:p-10 space-y-5'
+      } text-[#1F181A]`}
+    >
+      <header className={`border-b-2 ${ruleBorder} pb-4 space-y-1.5`}>
+        <h2 className={`${compact ? 'text-2xl' : 'text-3xl'} font-semibold leading-tight ${headingStyle}`}>
+          {resume.personal.fullName || 'Your Name'}
+        </h2>
+        {resume.personal.jobTitle && (
+          <p className={`text-sm font-medium ${accentText}`}>{resume.personal.jobTitle}</p>
+        )}
+        {contactItems.length > 0 && (
+          <p className="text-[11.5px] text-[#5B4E51] leading-relaxed">
+            {contactItems.join(' · ')}
+          </p>
+        )}
+      </header>
+
+      <div className="space-y-4">
+        {resume.sectionOrder.map((key) => renderSection(key))}
+      </div>
+    </div>
+  );
+};
