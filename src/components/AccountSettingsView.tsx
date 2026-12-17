@@ -117,3 +117,121 @@ export const AccountSettingsView: React.FC<AccountSettingsViewProps> = ({
     const file = e.target.files?.[0];
     if (!file) return;
     const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result || ''));
+        const res = validateImportedWorkspace(parsed, user.id);
+        if (!res.valid) {
+          setBackupMessage({ type: 'error', text: res.error });
+          return;
+        }
+        onWorkspaceReplaced(res.workspace, 'Restored full workspace from JSON backup');
+        setBackupMessage({ type: 'ok', text: 'Workspace restored from backup JSON.' });
+      } catch {
+        setBackupMessage({ type: 'error', text: 'Invalid JSON backup file.' });
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  };
+
+  const handleDeleteAccount = async () => {
+    if (deleteConfirm.trim() !== 'DELETE') return;
+    try {
+      await deleteAccountPermanently(user.id);
+      onAccountDeleted();
+    } catch (err) {
+      setBackupMessage({
+        type: 'error',
+        text: err instanceof Error ? err.message : 'Could not delete local account.',
+      });
+    }
+  };
+
+  return (
+    <div className="space-y-6 max-w-[1040px]">
+      {/* Profile & Session Overview */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <form
+          onSubmit={handleSaveProfile}
+          className="lg:col-span-7 bg-white border border-[#E5DDD0] rounded-xl p-6 space-y-4"
+        >
+          <h2 className="font-editorial text-2xl font-semibold text-[#1F181A]">Account Profile</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-semibold mb-1">Full Name</label>
+              <input
+                type="text"
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                className="w-full px-3 py-2 text-sm bg-[#FAF7F2] border border-[#E5DDD0] rounded-lg"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold mb-1">Target Role</label>
+              <input
+                type="text"
+                value={targetRole}
+                onChange={(e) => setTargetRole(e.target.value)}
+                className="w-full px-3 py-2 text-sm bg-[#FAF7F2] border border-[#E5DDD0] rounded-lg"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold mb-1">Location</label>
+              <input
+                type="text"
+                value={location}
+                onChange={(e) => setLocation(e.target.value)}
+                className="w-full px-3 py-2 text-sm bg-[#FAF7F2] border border-[#E5DDD0] rounded-lg"
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-semibold mb-1">Registered Email (Local Key)</label>
+              <input
+                type="email"
+                disabled
+                value={user.email}
+                className="w-full px-3 py-2 text-sm bg-[#F3EDE2] border border-[#E5DDD0] rounded-lg text-[#5B4E51]"
+              />
+            </div>
+          </div>
+
+          {profileStatus && <p className="text-xs font-medium text-[#6B1D2F]">{profileStatus}</p>}
+
+          <button
+            type="submit"
+            className="px-4 py-2 text-xs font-semibold text-[#FAF7F2] bg-[#6B1D2F] hover:bg-[#4A111F] rounded-lg cursor-pointer"
+          >
+            Save Profile
+          </button>
+        </form>
+
+        {/* Session & Local Storage Diagnostics */}
+        <section className="lg:col-span-5 bg-white border border-[#E5DDD0] rounded-xl p-6 space-y-4">
+          <h3 className="font-editorial text-xl font-semibold text-[#1F181A]">Session &amp; Storage</h3>
+          <dl className="space-y-2.5 text-xs">
+            <div className="flex justify-between gap-2 py-1.5 border-b border-[#E5DDD0]">
+              <dt className="text-[#5B4E51]">Storage Engine</dt>
+              <dd className="font-mono font-medium text-[#1F181A]">
+                {diagnostics?.backend || 'IndexedDB + LocalStorage'}
+              </dd>
+            </div>
+            <div className="flex justify-between gap-2 py-1.5 border-b border-[#E5DDD0]">
+              <dt className="text-[#5B4E51]">Workspace Size</dt>
+              <dd className="font-mono font-medium tabular-nums text-[#1F181A]">
+                {diagnostics ? `${(diagnostics.workspaceBytes / 1024).toFixed(1)} KB` : '—'}
+              </dd>
+            </div>
+            <div className="flex justify-between gap-2 py-1.5 border-b border-[#E5DDD0]">
+              <dt className="text-[#5B4E51]">Session Expires</dt>
+              <dd className="font-mono tabular-nums text-[#1F181A]">
+                {new Date(session.expiresAt).toLocaleDateString()}
+              </dd>
+            </div>
+          </dl>
+
+          <div className="p-3.5 bg-[#F3EDE2] border border-[#E5DDD0] rounded-lg space-y-1.5">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-[#6B1D2F]">
+              <Info className="w-3.5 h-3.5" />
+              Local-Only Auth Limitations
+            </div>
