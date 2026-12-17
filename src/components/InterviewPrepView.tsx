@@ -582,3 +582,119 @@ export const InterviewPrepView: React.FC<InterviewPrepViewProps> = ({
             <div>
               <div className="text-xs text-[#5B4E51]">Overall Avg</div>
               <div className="font-mono text-2xl font-semibold tabular-nums">
+                {filteredSessionCount ? avgDimensions.overall.toFixed(1) : '—'}/5
+              </div>
+            </div>
+            <div>
+              <div className="text-xs text-[#5B4E51]">Clarity Avg</div>
+              <div className="font-mono text-2xl font-semibold tabular-nums">
+                {filteredSessionCount ? avgDimensions.clarity.toFixed(1) : '—'}
+              </div>
+            </div>
+            <div>
+              <div className="text-xs text-[#5B4E51]">Structure Avg</div>
+              <div className="font-mono text-2xl font-semibold tabular-nums">
+                {filteredSessionCount ? avgDimensions.structure.toFixed(1) : '—'}
+              </div>
+            </div>
+            <div>
+              <div className="text-xs text-[#5B4E51]">Depth Avg</div>
+              <div className="font-mono text-2xl font-semibold tabular-nums">
+                {filteredSessionCount ? avgDimensions.depth.toFixed(1) : '—'}
+              </div>
+            </div>
+            <div>
+              <div className="text-xs text-[#5B4E51]">Relevance Avg</div>
+              <div className="font-mono text-2xl font-semibold tabular-nums">
+                {filteredSessionCount ? avgDimensions.relevance.toFixed(1) : '—'}
+              </div>
+            </div>
+          </section>
+
+          {workspace.interviewSessions.length === 0 ? (
+            <div className="bg-white border border-[#E5DDD0] rounded-xl p-10 text-center space-y-3">
+              <p className="font-editorial text-xl text-[#1F181A]">No interview sessions recorded yet</p>
+              <button
+                type="button"
+                onClick={() => setSubView('practice')}
+                className="px-4 py-2 text-xs font-semibold text-[#FAF7F2] bg-[#6B1D2F] rounded-lg cursor-pointer"
+              >
+                Start First Timed Practice
+              </button>
+            </div>
+          ) : filteredSessions.length === 0 ? (
+            <div className="bg-white border border-[#E5DDD0] rounded-xl p-10 text-center space-y-3">
+              <p className="font-editorial text-xl text-[#1F181A]">
+                No {historyCategoryFilter === 'hr' ? 'HR' : historyCategoryFilter} sessions logged yet
+              </p>
+              <button
+                type="button"
+                onClick={() => setHistoryCategoryFilter('all')}
+                className="px-4 py-2 text-xs font-semibold text-[#6B1D2F] bg-[#FAF7F2] border border-[#E5DDD0] rounded-lg cursor-pointer"
+              >
+                Show All Sessions
+              </button>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {filteredSessions.map((sess) => {
+                const total =
+                  sess.rubric.clarity + sess.rubric.structure + sess.rubric.depth + sess.rubric.relevance;
+                return (
+                  <article key={sess.id} className="bg-white border border-[#E5DDD0] rounded-xl p-5 space-y-3">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div className="space-y-1">
+                        <div className="text-xs text-[#8A692E] uppercase font-medium">
+                          {sess.category} · {new Date(sess.createdAt).toLocaleDateString()} · Duration{' '}
+                          <span className="font-mono tabular-nums">{formatClock(sess.durationSeconds)}</span>
+                        </div>
+                        <h3 className="font-editorial text-lg font-semibold text-[#1F181A]">
+                          {sess.questionPrompt}
+                        </h3>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <span className="font-mono text-sm font-semibold text-[#6B1D2F] tabular-nums">
+                          {total}/20
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onUpdateWorkspace(
+                              (prev) => ({
+                                ...prev,
+                                interviewSessions: prev.interviewSessions.filter((s) => s.id !== sess.id),
+                              }),
+                              'Deleted an interview practice log'
+                            )
+                          }
+                          aria-label="Delete session"
+                          className="text-[#6B1D2F] p-1 cursor-pointer"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+
+                    <p className="text-sm text-[#2C2325] bg-[#FAF7F2] border border-[#E5DDD0] rounded-lg p-3.5 leading-relaxed">
+                      {sess.answerText}
+                    </p>
+
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#5B4E51]">
+                      <span className="font-mono tabular-nums">
+                        Clarity {sess.rubric.clarity} · Structure {sess.rubric.structure} · Depth{' '}
+                        {sess.rubric.depth} · Relevance {sess.rubric.relevance}
+                      </span>
+                      {sess.reflectionNotes && (
+                        <span className="italic text-[#1F181A]">Note: {sess.reflectionNotes}</span>
+                      )}
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+};
