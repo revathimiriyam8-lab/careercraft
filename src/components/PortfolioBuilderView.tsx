@@ -559,3 +559,143 @@ export const PortfolioBuilderView: React.FC<PortfolioBuilderViewProps> = ({
                         category: 'Product Strategy',
                         year: '2026',
                         summary: '',
+                        outcome: '',
+                        imageUrl: '',
+                        liveUrl: '',
+                        featured: false,
+                        tags: [],
+                      },
+                    ],
+                  }))
+                }
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-[#FAF7F2] bg-[#6B1D2F] rounded-lg cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                Add Project
+              </button>
+            </div>
+
+            {portfolio.projects.length === 0 ? (
+              <div className="bg-white border border-[#E5DDD0] rounded-xl p-10 text-center space-y-3">
+                <p className="font-editorial text-xl text-[#1F181A]">Your portfolio has no projects yet</p>
+                <p className="text-xs text-[#5B4E51]">Add your first case study with metrics and imagery.</p>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {portfolio.projects.map((proj) => (
+                  <article key={proj.id} className="bg-white border border-[#E5DDD0] rounded-xl p-5 space-y-4">
+                    <div className="flex flex-col sm:flex-row gap-4">
+                      <div className="w-full sm:w-44 aspect-[4/3] rounded-lg overflow-hidden bg-[#F3EDE2] border border-[#E5DDD0] shrink-0 relative flex items-center justify-center">
+                        {proj.imageUrl ? (
+                          <img
+                            src={proj.imageUrl}
+                            alt={proj.title}
+                            referrerPolicy="no-referrer"
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          <span className="text-xs text-[#5B4E51]">No image</span>
+                        )}
+                      </div>
+
+                      <div className="flex-1 space-y-2.5">
+                        <div className="flex items-start justify-between gap-2">
+                          <input
+                            type="text"
+                            placeholder="Project Title"
+                            value={proj.title}
+                            onChange={(e) =>
+                              updatePortfolio((p) => ({
+                                ...p,
+                                projects: p.projects.map((x) =>
+                                  x.id === proj.id ? { ...x, title: e.target.value } : x
+                                ),
+                              }))
+                            }
+                            className="flex-1 px-3 py-1.5 text-sm font-semibold bg-[#FAF7F2] border border-[#E5DDD0] rounded-lg"
+                          />
+                          <button
+                            type="button"
+                            onClick={() =>
+                              updatePortfolio((p) => ({
+                                ...p,
+                                projects: p.projects.filter((x) => x.id !== proj.id),
+                              }))
+                            }
+                            className="p-2 text-[#6B1D2F] hover:bg-[#FAF7F2] rounded-lg cursor-pointer"
+                            aria-label="Delete project"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+
+                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                          <input
+                            type="text"
+                            placeholder="Category"
+                            value={proj.category}
+                            onChange={(e) =>
+                              updatePortfolio((p) => ({
+                                ...p,
+                                projects: p.projects.map((x) =>
+                                  x.id === proj.id ? { ...x, category: e.target.value } : x
+                                ),
+                              }))
+                            }
+                            className="px-2.5 py-1.5 text-xs bg-[#FAF7F2] border border-[#E5DDD0] rounded-lg"
+                          />
+                          <input
+                            type="text"
+                            placeholder="Year"
+                            value={proj.year}
+                            onChange={(e) =>
+                              updatePortfolio((p) => ({
+                                ...p,
+                                projects: p.projects.map((x) =>
+                                  x.id === proj.id ? { ...x, year: e.target.value } : x
+                                ),
+                              }))
+                            }
+                            className="px-2.5 py-1.5 text-xs bg-[#FAF7F2] border border-[#E5DDD0] rounded-lg"
+                          />
+                          <label className="inline-flex items-center gap-1.5 text-xs text-[#1F181A] px-2">
+                            <input
+                              type="checkbox"
+                              checked={proj.featured}
+                              onChange={(e) =>
+                                updatePortfolio((p) => ({
+                                  ...p,
+                                  projects: p.projects.map((x) =>
+                                    x.id === proj.id ? { ...x, featured: e.target.checked } : x
+                                  ),
+                                }))
+                              }
+                            />
+                            Featured
+                          </label>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-3">
+                          <label className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-[#FAF7F2] border border-[#E5DDD0] hover:border-[#B6914D] rounded-lg cursor-pointer">
+                            <ImagePlus className="w-3.5 h-3.5" />
+                            Upload Image
+                            <input
+                              type="file"
+                              accept="image/*"
+                              className="hidden"
+                              onChange={(e) => {
+                                const f = e.target.files?.[0];
+                                if (f)
+                                  handleImageUpload(f, (url) =>
+                                    updatePortfolio((p) => ({
+                                      ...p,
+                                      projects: p.projects.map((x) =>
+                                        x.id === proj.id ? { ...x, imageUrl: url } : x
+                                      ),
+                                    }))
+                                  );
+                              }}
+                            />
+                          </label>
+                          <div className="flex-1 min-w-[160px]">
+                            <input
