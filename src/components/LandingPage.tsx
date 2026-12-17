@@ -230,3 +230,119 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenAuth, onQuickDem
               </div>
 
               <div className="pt-2">
+                <button
+                  type="button"
+                  onClick={() => onOpenAuth('register')}
+                  className="px-5 py-2.5 text-sm font-medium text-[#6B1D2F] bg-white border border-[#B6914D] hover:bg-[#FAF7F2] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  Create Your Resume
+                </button>
+              </div>
+            </div>
+
+            <div className="lg:col-span-7">
+              <ResumeSheetPreview resume={sampleResume} compact />
+            </div>
+          </div>
+        </section>
+
+        {/* Portfolio Demonstrations */}
+        <section id="portfolio" className="max-w-[1200px] mx-auto px-6 py-16 space-y-10">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+            <div className="space-y-3 max-w-2xl">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#8A692E]">
+                02. Portfolio Showcase
+              </p>
+              <h2 className="font-editorial text-3xl md:text-4xl font-semibold text-[#1F181A]" style={{ textWrap: 'balance' }}>
+                Curate case studies, metrics, and standalone web exports.
+              </h2>
+            </div>
+            <p className="text-sm text-[#5B4E51] max-w-md">
+              Upload local project imagery, switch between Bento, Editorial, or Minimalist grids, and export your portfolio as an HTML site, PDF monograph, or JSON archive.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <article className="bg-white border border-[#E5DDD0] rounded-xl overflow-hidden flex flex-col">
+              <div className="aspect-[4/3] bg-[#F3EDE2] overflow-hidden">
+                {!case1Failed ? (
+                  <img
+                    src="/src/assets/images/portfolio_case_architecture_1797395804206.jpg"
+                    alt="Elemental architectural design monograph spread"
+                    referrerPolicy="no-referrer"
+                    onError={() => setCase1Failed(true)}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center bg-[#F3EDE2] text-[#6B1D2F] font-editorial text-xl">
+                    Elemental Design Monograph
+                  </div>
+                )}
+              </div>
+              <div className="p-6 space-y-2.5 flex-1 flex flex-col justify-between">
+                <div className="space-y-2">
+                  <div className="text-xs text-[#8A692E] font-medium">
+                    Design Systems <span aria-hidden="true">·</span> 2026 <span aria-hidden="true">·</span> Editorial Layout
+                  </div>
+                  <h3 className="font-editorial text-2xl font-semibold text-[#1F181A]">
+                    Elemental Architectural Monograph
+                  </h3>
+                  <p className="text-sm text-[#5B4E51] leading-relaxed">
+                    Modular spatial documentation and component grammar engineered for clarity across multi-disciplinary teams.
+                  </p>
+                </div>
+                <p className="text-xs font-semibold text-[#6B1D2F] pt-3 border-t border-[#E5DDD0] tabular-nums">
+                  Measured Impact: -41% Spec Review Cycles across 120 Studios
+                </p>
+              </div>
+            </article>
+
+            <article className="bg-white border border-[#E5DDD0] rounded-xl overflow-hidden flex flex-col">
+              <div className="aspect-[4/3] bg-[#F3EDE2] overflow-hidden">
+                {!case2Failed ? (
+                  <img
+                    src="/src/assets/images/portfolio_case_fintech_1797395802020.jpg"
+                    alt="Arcadia institutional brand stationery and product case study"
+                    referrerPolicy="no-referrer"
+                    onError={() => setCase2Failed(true)}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center bg-[#F3EDE2] text-[#6B1D2F] font-editorial text-xl">
+                    Arcadia Institutional Treasury
+                  </div>
+                )}
+              </div>
+              <div className="p-6 space-y-2.5 flex-1 flex flex-col justify-between">
+                <div className="space-y-2">
+                  <div className="text-xs text-[#8A692E] font-medium">
+                    Fintech Product <span aria-hidden="true">·</span> 2025 <span aria-hidden="true">·</span> Bento Showcase
+                  </div>
+                  <h3 className="font-editorial text-2xl font-semibold text-[#1F181A]">
+                    Arcadia Institutional Identity &amp; Treasury
+                  </h3>
+                  <p className="text-sm text-[#5B4E51] leading-relaxed">
+                    End-to-end editorial identity and reporting workstation for private wealth stewardship and executive reporting.
+                  </p>
+                </div>
+                <p className="text-xs font-semibold text-[#6B1D2F] pt-3 border-t border-[#E5DDD0] tabular-nums">
+                  Measured Impact: 42,000 Active Analysts · 99.4% Task Completion
+                </p>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        {/* Interview Prep & Career Planning Capabilities */}
+        <section id="interviews" className="bg-[#3E111C] text-[#FAF7F2] py-16">
+          <div className="max-w-[1200px] mx-auto px-6 space-y-12">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
+              <div className="lg:col-span-7 space-y-3">
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#D6B97D]">
+                  03. Interview &amp; Career Architecture
+                </p>
+                <h2 className="font-editorial text-3xl md:text-4xl font-semibold text-[#FAF7F2]" style={{ textWrap: 'balance' }}>
+                  Deliberate interview rehearsal and long-horizon planning.
+                </h2>
+              </div>
+              <p className="lg:col-span-5 text-sm text-[#FAF7F2]/80 leading-relaxed">
