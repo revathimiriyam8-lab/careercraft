@@ -125,3 +125,129 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ user, workspace, o
               Layout: {workspace.portfolio.layout} · Accent: {workspace.portfolio.accent}
             </p>
           </div>
+          <button
+            type="button"
+            onClick={() => onNavigate('portfolio')}
+            className="inline-flex items-center gap-1 text-xs font-semibold text-[#6B1D2F] hover:underline cursor-pointer"
+          >
+            Customize &amp; Preview Portfolio
+            <ArrowRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
+
+        {/* 4. Interview Practice */}
+        <div className="bg-white border border-[#E5DDD0] rounded-xl p-5 flex flex-col justify-between space-y-4">
+          <div className="space-y-1.5">
+            <div className="text-xs font-medium text-[#5B4E51]">Interview Practice</div>
+            <div className="font-editorial text-3xl font-semibold text-[#1F181A] tabular-nums">
+              {workspace.interviewSessions.length} Logged
+            </div>
+            <p className="text-xs text-[#5B4E51] tabular-nums">
+              Average Self-Evaluation: {avgInterviewScore} / 5.0
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => onNavigate('interview')}
+            className="inline-flex items-center gap-1 text-xs font-semibold text-[#6B1D2F] hover:underline cursor-pointer"
+          >
+            Open Timed Practice Studio
+            <ArrowRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
+
+        {/* 5. Application Pipeline */}
+        <div className="bg-white border border-[#E5DDD0] rounded-xl p-5 flex flex-col justify-between space-y-4">
+          <div className="space-y-1.5">
+            <div className="text-xs font-medium text-[#5B4E51]">Active Applications</div>
+            <div className="font-editorial text-3xl font-semibold text-[#1F181A] tabular-nums">
+              {workspace.applications.filter((a) => a.stage !== 'archived').length} Tracked
+            </div>
+            <p className="text-xs text-[#5B4E51] tabular-nums">
+              {workspace.applications.filter((a) => a.stage === 'interview').length} in Interview ·{' '}
+              {workspace.applications.filter((a) => a.stage === 'offer').length} Offer
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => onNavigate('planning')}
+            className="inline-flex items-center gap-1 text-xs font-semibold text-[#6B1D2F] hover:underline cursor-pointer"
+          >
+            Manage Application Ledger
+            <ArrowRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      </section>
+
+      {/* Main 2-Column Analytical & Planning Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        {/* Left Column: Application Pipeline + Skills Development */}
+        <div className="lg:col-span-7 space-y-6">
+          {/* Application Tracker Breakdown */}
+          <section className="bg-white border border-[#E5DDD0] rounded-xl p-6 space-y-5">
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <h3 className="font-editorial text-xl font-semibold text-[#1F181A]">Application Tracker</h3>
+                <p className="text-xs text-[#5B4E51]">Local pipeline breakdown across active opportunities</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => onNavigate('planning')}
+                className="text-xs font-semibold text-[#6B1D2F] hover:underline cursor-pointer"
+              >
+                Open Tracker
+              </button>
+            </div>
+
+            <div className="grid grid-cols-5 gap-2 border-y border-[#E5DDD0] py-4">
+              {STAGE_ORDER.map((st) => {
+                const count = workspace.applications.filter((a) => a.stage === st.key).length;
+                return (
+                  <div key={st.key} className="text-center">
+                    <div className="font-mono text-xl font-semibold text-[#1F181A] tabular-nums">{count}</div>
+                    <div className="text-[11px] text-[#5B4E51] mt-0.5">{st.label}</div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {upcomingFollowUps.length > 0 ? (
+              <div className="space-y-2.5">
+                <div className="text-xs font-semibold text-[#5B4E51]">Upcoming Follow-Ups</div>
+                <div className="divide-y divide-[#E5DDD0]">
+                  {upcomingFollowUps.map((app) => (
+                    <div key={app.id} className="py-2.5 flex items-center justify-between gap-4 text-sm">
+                      <div className="min-w-0">
+                        <div className="font-medium text-[#1F181A] truncate">
+                          {app.role} · {app.company}
+                        </div>
+                        <div className="text-xs text-[#5B4E51] capitalize">{app.stage}</div>
+                      </div>
+                      <div className="font-mono text-xs text-[#6B1D2F] tabular-nums shrink-0 flex items-center gap-1.5">
+                        <Clock className="w-3.5 h-3.5" />
+                        {app.followUpDate}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <p className="text-xs text-[#5B4E51]">
+                No follow-up dates scheduled yet. Add an application in Career Planning to track outreach dates.
+              </p>
+            )}
+          </section>
+
+          {/* 6. Skills Development */}
+          <section className="bg-white border border-[#E5DDD0] rounded-xl p-6 space-y-4">
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <h3 className="font-editorial text-xl font-semibold text-[#1F181A]">Skills Development</h3>
+                <p className="text-xs text-[#5B4E51]">Current vs. target proficiency from your skill matrix</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => onNavigate('planning')}
+                className="text-xs font-semibold text-[#6B1D2F] hover:underline cursor-pointer"
+              >
+                Assess Skills
