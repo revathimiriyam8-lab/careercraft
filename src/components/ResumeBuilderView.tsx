@@ -1036,3 +1036,211 @@ export const ResumeBuilderView: React.FC<ResumeBuilderViewProps> = ({
                         className="text-xs text-[#6B1D2F] hover:underline cursor-pointer"
                       >
                         Remove
+                      </button>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      <input
+                        type="text"
+                        placeholder="Project Name"
+                        value={p.name}
+                        onChange={(e) =>
+                          updateActiveResume((r) => ({
+                            ...r,
+                            projects: r.projects.map((x) => (x.id === p.id ? { ...x, name: e.target.value } : x)),
+                          }))
+                        }
+                        className="px-3 py-2 text-sm bg-white border border-[#E5DDD0] rounded-lg"
+                      />
+                      <input
+                        type="text"
+                        placeholder="Your Role"
+                        value={p.role}
+                        onChange={(e) =>
+                          updateActiveResume((r) => ({
+                            ...r,
+                            projects: r.projects.map((x) => (x.id === p.id ? { ...x, role: e.target.value } : x)),
+                          }))
+                        }
+                        className="px-3 py-2 text-sm bg-white border border-[#E5DDD0] rounded-lg"
+                      />
+                    </div>
+                    <div>
+                      <input
+                        type="text"
+                        placeholder="URL (optional)"
+                        value={p.url}
+                        onChange={(e) =>
+                          updateActiveResume((r) => ({
+                            ...r,
+                            projects: r.projects.map((x) => (x.id === p.id ? { ...x, url: e.target.value } : x)),
+                          }))
+                        }
+                        className={`w-full px-3 py-2 text-xs bg-white border rounded-lg ${
+                          projectUrlInvalid ? 'border-[#6B1D2F]' : 'border-[#E5DDD0]'
+                        }`}
+                      />
+                      {projectUrlInvalid && (
+                        <p className="text-[11px] text-[#6B1D2F] mt-1">Enter a valid URL (e.g. https://...).</p>
+                      )}
+                    </div>
+                    <textarea
+                      rows={2}
+                      placeholder="Concise summary"
+                      value={p.summary}
+                      onChange={(e) =>
+                        updateActiveResume((r) => ({
+                          ...r,
+                          projects: r.projects.map((x) => (x.id === p.id ? { ...x, summary: e.target.value } : x)),
+                        }))
+                      }
+                      className="w-full px-3 py-2 text-xs bg-white border border-[#E5DDD0] rounded-lg"
+                    />
+                    <input
+                      type="text"
+                      placeholder="Quantified Outcome / Impact"
+                      value={p.impact}
+                      onChange={(e) =>
+                        updateActiveResume((r) => ({
+                          ...r,
+                          projects: r.projects.map((x) => (x.id === p.id ? { ...x, impact: e.target.value } : x)),
+                        }))
+                      }
+                      className="w-full px-3 py-2 text-xs bg-white border border-[#E5DDD0] rounded-lg"
+                    />
+                  </div>
+                  );
+                })}
+              </div>
+            )}
+
+            {activeTab === 'certifications' && (
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-sm font-semibold">Certifications ({activeResume.certifications.length})</h3>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateActiveResume((r) => ({
+                        ...r,
+                        certifications: [
+                          ...r.certifications,
+                          { id: `cert_${Date.now()}`, name: '', issuer: '', year: '', credentialId: '' },
+                        ],
+                      }))
+                    }
+                    className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-[#FAF7F2] bg-[#6B1D2F] rounded-lg cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    Add Certification
+                  </button>
+                </div>
+                {activeResume.certifications.length === 0 && (
+                  <p className="text-xs text-[#5B4E51] bg-[#FAF7F2] border border-[#E5DDD0] rounded-lg p-4">
+                    No certifications added yet. Record licenses, credentials, or professional designations.
+                  </p>
+                )}
+                {activeResume.certifications.map((c) => (
+                  <div key={c.id} className="p-4 bg-[#FAF7F2] border border-[#E5DDD0] rounded-lg grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <input
+                      type="text"
+                      placeholder="Certification Name"
+                      value={c.name}
+                      onChange={(e) =>
+                        updateActiveResume((r) => ({
+                          ...r,
+                          certifications: r.certifications.map((x) =>
+                            x.id === c.id ? { ...x, name: e.target.value } : x
+                          ),
+                        }))
+                      }
+                      className="sm:col-span-2 px-3 py-2 text-xs bg-white border border-[#E5DDD0] rounded-lg"
+                    />
+                    <input
+                      type="text"
+                      placeholder="Issuing Body"
+                      value={c.issuer}
+                      onChange={(e) =>
+                        updateActiveResume((r) => ({
+                          ...r,
+                          certifications: r.certifications.map((x) =>
+                            x.id === c.id ? { ...x, issuer: e.target.value } : x
+                          ),
+                        }))
+                      }
+                      className="px-3 py-2 text-xs bg-white border border-[#E5DDD0] rounded-lg"
+                    />
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        placeholder="Year"
+                        value={c.year}
+                        onChange={(e) =>
+                          updateActiveResume((r) => ({
+                            ...r,
+                            certifications: r.certifications.map((x) =>
+                              x.id === c.id ? { ...x, year: e.target.value } : x
+                            ),
+                          }))
+                        }
+                        className="w-1/2 px-2.5 py-2 text-xs bg-white border border-[#E5DDD0] rounded-lg"
+                      />
+                      <input
+                        type="text"
+                        placeholder="Credential ID"
+                        value={c.credentialId}
+                        onChange={(e) =>
+                          updateActiveResume((r) => ({
+                            ...r,
+                            certifications: r.certifications.map((x) =>
+                              x.id === c.id ? { ...x, credentialId: e.target.value } : x
+                            ),
+                          }))
+                        }
+                        className="w-1/2 px-2.5 py-2 text-xs bg-white border border-[#E5DDD0] rounded-lg"
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        updateActiveResume((r) => ({
+                          ...r,
+                          certifications: r.certifications.filter((x) => x.id !== c.id),
+                        }))
+                      }
+                      className="sm:col-span-2 text-right text-xs text-[#6B1D2F] hover:underline cursor-pointer"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {activeTab === 'achievements' && (
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-sm font-semibold">Achievements ({activeResume.achievements.length})</h3>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateActiveResume((r) => ({
+                        ...r,
+                        achievements: [
+                          ...r.achievements,
+                          { id: `ach_${Date.now()}`, title: '', context: '', year: '' },
+                        ],
+                      }))
+                    }
+                    className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-[#FAF7F2] bg-[#6B1D2F] rounded-lg cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    Add Achievement
+                  </button>
+                </div>
+                {activeResume.achievements.length === 0 && (
+                  <p className="text-xs text-[#5B4E51] bg-[#FAF7F2] border border-[#E5DDD0] rounded-lg p-4">
+                    No achievements listed yet. Highlight awards, patents, publications, or speaking engagements.
+                  </p>
+                )}
+                {activeResume.achievements.map((a) => (
+                  <div key={a.id} className="p-4 bg-[#FAF7F2] border border-[#E5DDD0] rounded-lg space-y-2.5">
