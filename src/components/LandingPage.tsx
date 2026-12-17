@@ -346,3 +346,118 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenAuth, onQuickDem
                 </h2>
               </div>
               <p className="lg:col-span-5 text-sm text-[#FAF7F2]/80 leading-relaxed">
+                Practice under realistic timeboxes, score your own responses against a structured 4-dimension rubric, and manage every job application, skill gap, and mentor relationship in one calm workspace.
+              </p>
+            </div>
+
+            <div id="planning" className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {[
+                {
+                  num: '01.',
+                  title: 'Technical, HR & Behavioral Practice Studio',
+                  body: 'Filter 18+ calibrated prompts or write custom company questions. Run 2-, 3-, or 5-minute countdown timers alongside an uncluttered answer drafting pane.',
+                },
+                {
+                  num: '02.',
+                  title: 'Rubric Self-Evaluation & Progress Logs',
+                  body: 'Rate Clarity, Structure, Depth, and Relevance (1–5) after every rehearsal, save reflection notes, and inspect your historical scoring trends.',
+                },
+                {
+                  num: '03.',
+                  title: 'Skill Matrix, Roadmap & Learning Goals',
+                  body: 'Benchmark current vs. target proficiency across competencies, map 0–3 month through 3-year milestones, and track active study resources.',
+                },
+                {
+                  num: '04.',
+                  title: 'Private Application, Company & Contact Ledger',
+                  body: 'Manage pipeline stages from Saved to Offer, record company research dossiers, log networking follow-ups, and export clean CSV summaries.',
+                },
+              ].map((card) => (
+                <div
+                  key={card.num}
+                  className="bg-[#4A111F] border border-[#D6B97D]/25 rounded-xl p-6 space-y-2.5"
+                >
+                  <div className="font-mono text-xs text-[#D6B97D]">{card.num}</div>
+                  <h3 className="font-editorial text-xl font-semibold text-[#FAF7F2]">{card.title}</h3>
+                  <p className="text-sm text-[#FAF7F2]/80 leading-relaxed">{card.body}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* FAQ Section */}
+        <section className="max-w-[900px] mx-auto px-6 py-16 space-y-8">
+          <div className="space-y-2">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#8A692E]">
+              Questions &amp; Privacy Transparency
+            </p>
+            <h2 className="font-editorial text-3xl font-semibold text-[#1F181A]">
+              How CareerCraft handles your data
+            </h2>
+          </div>
+
+          <div className="divide-y divide-[#E5DDD0] border-y border-[#E5DDD0]">
+            {FAQ_ITEMS.map((item, idx) => {
+              const isOpen = openFaq === idx;
+              return (
+                <div key={item.q} className="py-4">
+                  <button
+                    type="button"
+                    onClick={() => setOpenFaq(isOpen ? null : idx)}
+                    aria-expanded={isOpen}
+                    className="w-full flex items-center justify-between gap-4 text-left py-1 cursor-pointer"
+                  >
+                    <span className="text-base font-semibold text-[#1F181A]">{item.q}</span>
+                    {isOpen ? (
+                      <ChevronUp className="w-4 h-4 text-[#6B1D2F] shrink-0" />
+                    ) : (
+                      <ChevronDown className="w-4 h-4 text-[#5B4E51] shrink-0" />
+                    )}
+                  </button>
+                  {isOpen && (
+                    <p className="mt-2.5 text-sm text-[#5B4E51] leading-relaxed pr-8">
+                      {item.a}
+                    </p>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      </main>
+
+      {/* Quiet Footer */}
+      <footer className="border-t border-[#E5DDD0] bg-[#F3EDE2]/60">
+        <div className="max-w-[1200px] mx-auto px-6 py-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div className="space-y-1">
+            <div className="font-editorial text-lg font-bold text-[#6B1D2F]">CareerCraft</div>
+            <p className="text-xs text-[#5B4E51]">
+              Career Development Studio · Local IndexedDB &amp; Browser Storage · © {new Date().getFullYear()}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-5 text-sm text-[#5B4E51]">
+            <a href="#resumes" className="hover:text-[#1F181A]">Resumes</a>
+            <a href="#portfolio" className="hover:text-[#1F181A]">Portfolio</a>
+            <a href="#interviews" className="hover:text-[#1F181A]">Interviews</a>
+            <button
+              type="button"
+              onClick={() => onOpenAuth('login')}
+              className="font-medium text-[#6B1D2F] hover:underline cursor-pointer"
+            >
+              Login
+            </button>
+            <button
+              type="button"
+              onClick={() => onOpenAuth('register')}
+              className="px-4 py-2 text-xs font-semibold text-[#FAF7F2] bg-[#6B1D2F] hover:bg-[#4A111F] rounded-lg cursor-pointer"
+            >
+              Get Started
+            </button>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+};
