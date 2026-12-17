@@ -348,3 +348,120 @@ export const InterviewPrepView: React.FC<InterviewPrepViewProps> = ({
                           {q.prompt}
                         </div>
                       </button>
+                      {q.isCustom && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onUpdateWorkspace(
+                              (prev) => ({
+                                ...prev,
+                                customQuestions: prev.customQuestions.filter((x) => x.id !== q.id),
+                              }),
+                              'Deleted custom interview question'
+                            );
+                            if (selectedQuestionId === q.id) {
+                              setSelectedQuestionId(BUILTIN_INTERVIEW_QUESTIONS[0]?.id || 'tech-1');
+                            }
+                          }}
+                          aria-label="Delete custom question"
+                          className="p-1 text-[#6B1D2F] hover:bg-white rounded cursor-pointer shrink-0"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          </aside>
+
+          {/* Right: Timed Practice & Rubric */}
+          <div className="xl:col-span-7 space-y-5">
+            {activeQuestion && (
+              <form
+                onSubmit={handleSaveSession}
+                className="bg-white border border-[#E5DDD0] rounded-xl p-6 space-y-6"
+              >
+                {/* Prompt + Timer Bar */}
+                <div className="space-y-4 border-b border-[#E5DDD0] pb-5">
+                  <div className="flex flex-wrap items-center justify-between gap-4">
+                    <div className="text-xs font-semibold uppercase tracking-[0.14em] text-[#8A692E]">
+                      {activeQuestion.category} · {activeQuestion.roleTrack}
+                    </div>
+
+                    {/* Timer Controls */}
+                    <div className="flex flex-wrap items-center gap-2">
+                      <select
+                        aria-label="Practice timer target"
+                        value={targetSeconds}
+                        onChange={(e) => {
+                          setTargetSeconds(Number(e.target.value));
+                          setElapsedSeconds(0);
+                          setTimerRunning(false);
+                        }}
+                        className="px-2.5 py-1.5 text-xs bg-[#FAF7F2] border border-[#E5DDD0] rounded-lg"
+                      >
+                        <option value={120}>2 min</option>
+                        <option value={180}>3 min</option>
+                        <option value={300}>5 min</option>
+                        <option value={0}>Untimed</option>
+                      </select>
+
+                      <span
+                        className={`font-mono text-sm font-semibold tabular-nums px-2.5 py-1 rounded border ${
+                          isOvertime
+                            ? 'bg-[#6B1D2F]/10 border-[#6B1D2F] text-[#6B1D2F]'
+                            : 'bg-[#FAF7F2] border-[#E5DDD0] text-[#1F181A]'
+                        }`}
+                      >
+                        {targetSeconds > 0
+                          ? isOvertime
+                            ? `+${formatClock(elapsedSeconds - targetSeconds)}`
+                            : formatClock(remaining)
+                          : formatClock(elapsedSeconds)}
+                      </span>
+
+                      <button
+                        type="button"
+                        onClick={() => setTimerRunning((r) => !r)}
+                        className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-[#FAF7F2] bg-[#6B1D2F] rounded-lg cursor-pointer"
+                      >
+                        {timerRunning ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+                        {timerRunning ? 'Pause' : 'Start'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setTimerRunning(false);
+                          setElapsedSeconds(0);
+                        }}
+                        aria-label="Reset timer"
+                        className="p-1.5 bg-[#FAF7F2] border border-[#E5DDD0] rounded-lg cursor-pointer"
+                      >
+                        <RotateCcw className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+
+                  <h2 className="font-editorial text-2xl font-semibold text-[#1F181A] leading-snug">
+                    {activeQuestion.prompt}
+                  </h2>
+
+                  <div className="bg-[#FAF7F2] border border-[#E5DDD0] rounded-lg p-3.5 space-y-1.5">
+                    <p className="text-xs text-[#5B4E51] leading-relaxed">
+                      <span className="font-semibold text-[#1F181A]">Guidance:</span> {activeQuestion.guidance}
+                    </p>
+                    <p className="text-[11px] text-[#8A692E]">
+                      Key Signals: {activeQuestion.keySignals.join(' · ')}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Answer Workspace */}
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between text-xs">
+                    <label htmlFor="interview-answer" className="font-semibold text-[#1F181A]">
+                      Answer Drafting Workspace
+                    </label>
+                    <span className="font-mono text-[#5B4E51] tabular-nums">{wordCount} words</span>
