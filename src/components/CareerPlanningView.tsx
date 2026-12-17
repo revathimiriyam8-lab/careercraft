@@ -429,3 +429,218 @@ export const CareerPlanningView: React.FC<CareerPlanningViewProps> = ({
                           <td className="py-3 pr-4">
                             <div className="font-semibold text-[#1F181A] flex items-center gap-1.5">
                               {app.company}
+                              {safeUrl && (
+                                <a
+                                  href={safeUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="text-[#6B1D2F]"
+                                  aria-label={`Open ${app.company} posting`}
+                                >
+                                  <ExternalLink className="w-3.5 h-3.5" />
+                                </a>
+                              )}
+                            </div>
+                            <div className="text-xs text-[#5B4E51]">
+                              {app.role}
+                              {app.location ? ` · ${app.location}` : ''}
+                              {app.compensation ? ` · ${app.compensation}` : ''}
+                            </div>
+                          </td>
+                          <td className="py-3 px-3">
+                            <select
+                              value={app.stage}
+                              onChange={(e) =>
+                                onUpdateWorkspace(
+                                  (prev) => ({
+                                    ...prev,
+                                    applications: prev.applications.map((x) =>
+                                      x.id === app.id
+                                        ? { ...x, stage: e.target.value as ApplicationStage }
+                                        : x
+                                    ),
+                                  }),
+                                  `Updated ${app.company} stage to ${e.target.value}`
+                                )
+                              }
+                              className="px-2 py-1 text-xs bg-[#FAF7F2] border border-[#E5DDD0] rounded"
+                            >
+                              {STAGES.map((s) => (
+                                <option key={s.key} value={s.key}>
+                                  {s.label}
+                                </option>
+                              ))}
+                            </select>
+                          </td>
+                          <td className="py-3 px-3 font-mono text-xs tabular-nums text-[#5B4E51]">
+                            {app.followUpDate || '—'}
+                          </td>
+                          <td className="py-3 px-3">
+                            <input
+                              type="text"
+                              value={app.notes}
+                              placeholder="Add interview or referral notes..."
+                              onChange={(e) =>
+                                onUpdateWorkspace((prev) => ({
+                                  ...prev,
+                                  applications: prev.applications.map((x) =>
+                                    x.id === app.id ? { ...x, notes: e.target.value } : x
+                                  ),
+                                }))
+                              }
+                              className="w-full min-w-[180px] px-2.5 py-1 text-xs bg-[#FAF7F2] border border-[#E5DDD0] rounded"
+                            />
+                          </td>
+                          <td className="py-3 pl-3 text-right whitespace-nowrap">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setEditingAppId(app.id);
+                                setEditAppDraft({ ...app });
+                                setAppError('');
+                              }}
+                              aria-label="Edit application"
+                              className="text-[#5B4E51] hover:text-[#1F181A] p-1 mr-1 cursor-pointer"
+                            >
+                              <Pencil className="w-3.5 h-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                onUpdateWorkspace(
+                                  (prev) => ({
+                                    ...prev,
+                                    applications: prev.applications.filter((x) => x.id !== app.id),
+                                  }),
+                                  `Removed application for ${app.company}`
+                                )
+                              }
+                              aria-label="Delete application"
+                              className="text-[#6B1D2F] p-1 cursor-pointer"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+        </div>
+      )}
+
+      {/* 2. ROADMAP BUILDER & LEARNING GOALS */}
+      {subTab === 'roadmap' && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <section className="lg:col-span-7 bg-white border border-[#E5DDD0] rounded-xl p-5 space-y-5">
+            <h3 className="font-editorial text-xl font-semibold">Career Roadmap Builder</h3>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!msTitle.trim()) return;
+                onUpdateWorkspace(
+                  (prev) => ({
+                    ...prev,
+                    roadmapMilestones: [
+                      ...prev.roadmapMilestones,
+                      {
+                        id: `rm_${Date.now()}`,
+                        phase: msPhase,
+                        title: msTitle.trim(),
+                        description: msDesc.trim(),
+                        targetDate: msDate,
+                        status: 'planned',
+                      },
+                    ],
+                  }),
+                  `Added roadmap milestone "${msTitle.trim()}"`
+                );
+                setMsTitle('');
+                setMsDesc('');
+                setMsDate('');
+              }}
+              className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 bg-[#FAF7F2] border border-[#E5DDD0] rounded-lg"
+            >
+              <select
+                value={msPhase}
+                onChange={(e) => setMsPhase(e.target.value as RoadmapPhase)}
+                className="px-3 py-2 text-xs bg-white border border-[#E5DDD0] rounded-lg"
+              >
+                <option value="0–3 Months">0–3 Months</option>
+                <option value="3–6 Months">3–6 Months</option>
+                <option value="6–12 Months">6–12 Months</option>
+                <option value="1–3 Years">1–3 Years</option>
+              </select>
+              <input
+                type="date"
+                value={msDate}
+                onChange={(e) => setMsDate(e.target.value)}
+                className="px-3 py-2 text-xs bg-white border border-[#E5DDD0] rounded-lg"
+              />
+              <input
+                type="text"
+                required
+                placeholder="Milestone Title *"
+                value={msTitle}
+                onChange={(e) => setMsTitle(e.target.value)}
+                className="sm:col-span-2 px-3 py-2 text-xs bg-white border border-[#E5DDD0] rounded-lg"
+              />
+              <input
+                type="text"
+                placeholder="Success criteria or next step"
+                value={msDesc}
+                onChange={(e) => setMsDesc(e.target.value)}
+                className="sm:col-span-2 px-3 py-2 text-xs bg-white border border-[#E5DDD0] rounded-lg"
+              />
+              <button
+                type="submit"
+                className="sm:col-span-2 py-2 text-xs font-semibold text-[#FAF7F2] bg-[#6B1D2F] rounded-lg cursor-pointer"
+              >
+                Add Milestone
+              </button>
+            </form>
+
+            <div className="divide-y divide-[#E5DDD0]">
+              {workspace.roadmapMilestones.length === 0 && (
+                <p className="text-xs text-[#5B4E51] py-4 text-center">
+                  No roadmap milestones yet. Add a target milestone above to map your 0–3 month through 3-year plan.
+                </p>
+              )}
+              {workspace.roadmapMilestones.map((m) => (
+                <div key={m.id} className="py-3.5 flex items-start justify-between gap-4">
+                  <div className="space-y-1">
+                    <div className="text-xs font-semibold text-[#8A692E]">
+                      {m.phase} {m.targetDate ? `· Target ${m.targetDate}` : ''}
+                    </div>
+                    <div className="text-sm font-semibold text-[#1F181A]">{m.title}</div>
+                    {m.description && <p className="text-xs text-[#5B4E51]">{m.description}</p>}
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <select
+                      value={m.status}
+                      onChange={(e) =>
+                        onUpdateWorkspace((prev) => ({
+                          ...prev,
+                          roadmapMilestones: prev.roadmapMilestones.map((x) =>
+                            x.id === m.id
+                              ? { ...x, status: e.target.value as 'planned' | 'in_progress' | 'completed' }
+                              : x
+                          ),
+                        }))
+                      }
+                      className="px-2 py-1 text-xs bg-[#FAF7F2] border border-[#E5DDD0] rounded"
+                    >
+                      <option value="planned">Planned</option>
+                      <option value="in_progress">In Progress</option>
+                      <option value="completed">Completed</option>
+                    </select>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onUpdateWorkspace((prev) => ({
+                          ...prev,
+                          roadmapMilestones: prev.roadmapMilestones.filter((x) => x.id !== m.id),
