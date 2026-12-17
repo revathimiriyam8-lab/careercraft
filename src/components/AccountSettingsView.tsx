@@ -235,3 +235,121 @@ export const AccountSettingsView: React.FC<AccountSettingsViewProps> = ({
               <Info className="w-3.5 h-3.5" />
               Local-Only Auth Limitations
             </div>
+            <p className="text-[11px] text-[#5B4E51] leading-relaxed">
+              This account is isolated to your current browser profile. Clearing site storage permanently removes your credentials and data, and no remote server holds a copy.
+            </p>
+          </div>
+        </section>
+      </div>
+
+      {/* Privacy Controls & Password Update */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <section className="bg-white border border-[#E5DDD0] rounded-xl p-6 space-y-4">
+          <h3 className="font-editorial text-xl font-semibold text-[#1F181A]">Privacy Controls</h3>
+
+          <label className="flex items-start justify-between gap-4 py-2 border-b border-[#E5DDD0] cursor-pointer">
+            <div>
+              <div className="text-sm font-medium text-[#1F181A]">Include Contact Details in Resume PDF</div>
+              <div className="text-xs text-[#5B4E51]">
+                Toggle off to redact email, phone, and address when exporting anonymized PDFs.
+              </div>
+            </div>
+            <input
+              type="checkbox"
+              checked={user.privacySettings.includeContactInExports}
+              onChange={(e) => handlePrivacyToggle({ includeContactInExports: e.target.checked })}
+              className="mt-1 accent-[#6B1D2F]"
+            />
+          </label>
+
+          <label className="flex items-start justify-between gap-4 py-2 border-b border-[#E5DDD0] cursor-pointer">
+            <div>
+              <div className="text-sm font-medium text-[#1F181A]">Display Activity History on Dashboard</div>
+              <div className="text-xs text-[#5B4E51]">
+                Hide recent studio actions from the dashboard overview when sharing your screen.
+              </div>
+            </div>
+            <input
+              type="checkbox"
+              checked={user.privacySettings.showActivityHistory}
+              onChange={(e) => handlePrivacyToggle({ showActivityHistory: e.target.checked })}
+              className="mt-1 accent-[#6B1D2F]"
+            />
+          </label>
+
+          <div className="flex items-center justify-between gap-4 pt-1">
+            <div>
+              <div className="text-sm font-medium text-[#1F181A]">Inactivity Auto-Lock</div>
+              <div className="text-xs text-[#5B4E51]">Automatically lock local session after idle time.</div>
+            </div>
+            <select
+              value={user.privacySettings.autoLockMinutes}
+              onChange={(e) => handlePrivacyToggle({ autoLockMinutes: Number(e.target.value) })}
+              className="px-3 py-1.5 text-xs bg-[#FAF7F2] border border-[#E5DDD0] rounded-lg"
+            >
+              <option value={15}>15 minutes</option>
+              <option value={30}>30 minutes</option>
+              <option value={60}>60 minutes</option>
+              <option value={0}>Disabled</option>
+            </select>
+          </div>
+        </section>
+
+        <form
+          onSubmit={handlePasswordChange}
+          className="bg-white border border-[#E5DDD0] rounded-xl p-6 space-y-4"
+        >
+          <div className="flex items-center gap-2">
+            <Lock className="w-4 h-4 text-[#6B1D2F]" />
+            <h3 className="font-editorial text-xl font-semibold text-[#1F181A]">Change Local Password</h3>
+          </div>
+          <input
+            type="password"
+            required
+            placeholder="Current Password"
+            value={currPass}
+            onChange={(e) => setCurrPass(e.target.value)}
+            className="w-full px-3 py-2 text-sm bg-[#FAF7F2] border border-[#E5DDD0] rounded-lg"
+          />
+          <input
+            type="password"
+            required
+            placeholder="New Password (min 8 chars, letters + numbers)"
+            value={newPass}
+            onChange={(e) => setNewPass(e.target.value)}
+            className="w-full px-3 py-2 text-sm bg-[#FAF7F2] border border-[#E5DDD0] rounded-lg"
+          />
+          {passMessage && (
+            <p
+              className={`text-xs font-medium ${
+                passMessage.type === 'ok' ? 'text-emerald-800' : 'text-[#6B1D2F]'
+              }`}
+            >
+              {passMessage.text}
+            </p>
+          )}
+          <button
+            type="submit"
+            className="px-4 py-2 text-xs font-semibold text-[#FAF7F2] bg-[#6B1D2F] hover:bg-[#4A111F] rounded-lg cursor-pointer"
+          >
+            Update Password
+          </button>
+        </form>
+      </div>
+
+      {/* Backup & Restore + Danger Zone */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <section className="bg-white border border-[#E5DDD0] rounded-xl p-6 space-y-4">
+          <h3 className="font-editorial text-xl font-semibold text-[#1F181A]">Backup &amp; Portability</h3>
+          <p className="text-xs text-[#5B4E51] leading-relaxed">
+            Download your entire CareerCraft workspace (resumes, portfolio, interview sessions, applications, and plans) as a portable JSON archive, or restore from an earlier backup.
+          </p>
+          <div className="flex flex-wrap gap-3">
+            <button
+              type="button"
+              onClick={() => {
+                exportWorkspaceBackup(workspace);
+                setBackupMessage({ type: 'ok', text: 'Full workspace backup exported.' });
+              }}
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-[#FAF7F2] bg-[#6B1D2F] rounded-lg cursor-pointer"
+            >
