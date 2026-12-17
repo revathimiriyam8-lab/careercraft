@@ -699,3 +699,143 @@ export const PortfolioBuilderView: React.FC<PortfolioBuilderViewProps> = ({
                           </label>
                           <div className="flex-1 min-w-[160px]">
                             <input
+                              type="text"
+                              placeholder="External URL (optional)"
+                              value={proj.liveUrl}
+                              onChange={(e) =>
+                                updatePortfolio((p) => ({
+                                  ...p,
+                                  projects: p.projects.map((x) =>
+                                    x.id === proj.id ? { ...x, liveUrl: e.target.value } : x
+                                  ),
+                                }))
+                              }
+                              className={`w-full px-2.5 py-1.5 text-xs bg-[#FAF7F2] border rounded-lg ${
+                                !isValidSafeUrlOrEmpty(proj.liveUrl) ? 'border-[#6B1D2F]' : 'border-[#E5DDD0]'
+                              }`}
+                            />
+                            {!isValidSafeUrlOrEmpty(proj.liveUrl) && (
+                              <p className="text-[11px] text-[#6B1D2F] mt-1">Enter a valid external URL.</p>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <textarea
+                      rows={2}
+                      placeholder="Case study summary & problem solved..."
+                      value={proj.summary}
+                      onChange={(e) =>
+                        updatePortfolio((p) => ({
+                          ...p,
+                          projects: p.projects.map((x) =>
+                            x.id === proj.id ? { ...x, summary: e.target.value } : x
+                          ),
+                        }))
+                      }
+                      className="w-full px-3 py-2 text-xs bg-[#FAF7F2] border border-[#E5DDD0] rounded-lg"
+                    />
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      <input
+                        type="text"
+                        placeholder="Measured Outcome (e.g. +34% conversion)"
+                        value={proj.outcome}
+                        onChange={(e) =>
+                          updatePortfolio((p) => ({
+                            ...p,
+                            projects: p.projects.map((x) =>
+                              x.id === proj.id ? { ...x, outcome: e.target.value } : x
+                            ),
+                          }))
+                        }
+                        className="px-3 py-2 text-xs bg-[#FAF7F2] border border-[#E5DDD0] rounded-lg"
+                      />
+                      <input
+                        type="text"
+                        placeholder="Tags (comma-separated)"
+                        value={proj.tags.join(', ')}
+                        onChange={(e) =>
+                          updatePortfolio((p) => ({
+                            ...p,
+                            projects: p.projects.map((x) =>
+                              x.id === proj.id
+                                ? {
+                                    ...x,
+                                    tags: e.target.value
+                                      .split(',')
+                                      .map((t) => t.trim())
+                                      .filter(Boolean),
+                                  }
+                                : x
+                            ),
+                          }))
+                        }
+                        className="px-3 py-2 text-xs bg-[#FAF7F2] border border-[#E5DDD0] rounded-lg"
+                      />
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      ) : (
+        /* Full Portfolio Preview Mode */
+        <div className={`${surfaceClass} border border-[#E5DDD0] rounded-2xl p-6 md:p-12 space-y-12`}>
+          <header className="border-b border-[#E5DDD0] pb-8 flex flex-col md:flex-row md:items-center gap-6 justify-between">
+            <div className="flex items-center gap-5">
+              {portfolio.avatarUrl && (
+                <img
+                  src={portfolio.avatarUrl}
+                  alt={portfolio.displayName}
+                  referrerPolicy="no-referrer"
+                  className="w-20 h-20 rounded-xl object-cover border border-[#E5DDD0] shrink-0"
+                />
+              )}
+              <div className="space-y-1.5">
+                <h2 className="font-editorial text-3xl md:text-4xl font-semibold text-[#1F181A]">
+                  {portfolio.displayName || 'Your Name'}
+                </h2>
+                <p className={`text-base font-medium ${accentTextClass}`}>{portfolio.headline}</p>
+                <p className="text-xs text-[#5B4E51]">
+                  {[portfolio.location, portfolio.email, portfolio.website].filter(Boolean).join(' · ')}
+                </p>
+              </div>
+            </div>
+            {portfolio.email && (
+              <a
+                href={`mailto:${portfolio.email}`}
+                className={`px-5 py-2.5 text-xs font-semibold rounded-lg whitespace-nowrap shrink-0 ${accentBgClass}`}
+              >
+                Contact
+              </a>
+            )}
+          </header>
+
+          {portfolio.bio && (
+            <p className="text-base text-[#2C2325] leading-relaxed max-w-3xl">{portfolio.bio}</p>
+          )}
+
+          {/* Projects Layout */}
+          <section className="space-y-5">
+            <h3 className="font-editorial text-2xl font-semibold text-[#1F181A]">Selected Work</h3>
+            {portfolio.projects.length === 0 ? (
+              <div className="bg-white border border-[#E5DDD0] rounded-xl p-8 text-center space-y-3">
+                <p className="text-sm text-[#5B4E51]">No projects published in your portfolio yet.</p>
+                <button
+                  type="button"
+                  onClick={() => setMode('edit')}
+                  className="px-4 py-2 text-xs font-semibold text-[#FAF7F2] bg-[#6B1D2F] rounded-lg cursor-pointer"
+                >
+                  Add First Project
+                </button>
+              </div>
+            ) : (
+            <div
+              className={
+                portfolio.layout === 'minimal'
+                  ? 'divide-y divide-[#E5DDD0] border-y border-[#E5DDD0]'
+                  : portfolio.layout === 'bento'
+                  ? 'grid grid-cols-1 md:grid-cols-3 gap-6'
+                  : 'grid grid-cols-1 md:grid-cols-2 gap-8'
