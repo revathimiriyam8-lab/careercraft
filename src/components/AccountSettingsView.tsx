@@ -353,3 +353,121 @@ export const AccountSettingsView: React.FC<AccountSettingsViewProps> = ({
               }}
               className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-[#FAF7F2] bg-[#6B1D2F] rounded-lg cursor-pointer"
             >
+              <Download className="w-3.5 h-3.5" />
+              Export Full Backup
+            </button>
+            <input
+              ref={restoreInputRef}
+              type="file"
+              accept=".json,application/json"
+              onChange={handleRestoreWorkspace}
+              className="hidden"
+            />
+            <button
+              type="button"
+              onClick={() => restoreInputRef.current?.click()}
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium bg-[#FAF7F2] border border-[#E5DDD0] hover:border-[#B6914D] rounded-lg cursor-pointer"
+            >
+              <Upload className="w-3.5 h-3.5" />
+              Restore Backup JSON
+            </button>
+          </div>
+          {backupMessage && (
+            <p
+              className={`text-xs font-medium ${
+                backupMessage.type === 'ok' ? 'text-emerald-800' : 'text-[#6B1D2F]'
+              }`}
+            >
+              {backupMessage.text}
+            </p>
+          )}
+        </section>
+
+        <section className="bg-white border border-[#6B1D2F]/30 rounded-xl p-6 space-y-4">
+          <div className="flex items-center gap-2 text-[#6B1D2F]">
+            <ShieldAlert className="w-4 h-4" />
+            <h3 className="font-editorial text-xl font-semibold">Workspace Reset &amp; Data Wipe</h3>
+          </div>
+          <div className="space-y-3">
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => setPendingReset('sample')}
+                className="px-3 py-1.5 text-xs font-medium bg-[#FAF7F2] border border-[#E5DDD0] hover:border-[#B6914D] rounded-lg cursor-pointer"
+              >
+                Load Sample Studio Data
+              </button>
+              <button
+                type="button"
+                onClick={() => setPendingReset('empty')}
+                className="px-3 py-1.5 text-xs font-medium bg-[#FAF7F2] border border-[#E5DDD0] hover:border-[#6B1D2F] rounded-lg cursor-pointer"
+              >
+                Clear Workspace Items
+              </button>
+            </div>
+
+            {pendingReset && (
+              <div className="p-3 bg-[#FAF7F2] border border-[#B6914D] rounded-lg space-y-2">
+                <p className="text-xs text-[#1F181A]">
+                  {pendingReset === 'sample'
+                    ? 'Replace your current workspace with the sample CareerCraft studio dataset? Export a backup first if needed.'
+                    : 'Clear all resumes, portfolio projects, interview logs, and planning items to a blank slate?'}
+                </p>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (pendingReset === 'sample') {
+                        onWorkspaceReplaced(createSampleWorkspace(user.id), 'Loaded sample studio dataset');
+                        setBackupMessage({ type: 'ok', text: 'Sample studio dataset loaded into your workspace.' });
+                      } else {
+                        onWorkspaceReplaced(createEmptyWorkspace(user), 'Cleared workspace to blank state');
+                        setBackupMessage({ type: 'ok', text: 'Workspace cleared to a blank starter state.' });
+                      }
+                      setPendingReset(null);
+                    }}
+                    className="px-3 py-1.5 text-xs font-semibold text-[#FAF7F2] bg-[#6B1D2F] rounded cursor-pointer"
+                  >
+                    Confirm Replace
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPendingReset(null)}
+                    className="px-3 py-1.5 text-xs text-[#5B4E51] bg-white border border-[#E5DDD0] rounded cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+
+          <div className="pt-3 border-t border-[#E5DDD0] space-y-2.5">
+            <p className="text-xs text-[#5B4E51]">
+              Permanently delete this local account and erase all IndexedDB &amp; LocalStorage records. Type{' '}
+              <span className="font-mono font-semibold text-[#6B1D2F]">DELETE</span> to confirm.
+            </p>
+            <div className="flex gap-2">
+              <input
+                type="text"
+                placeholder="Type DELETE"
+                value={deleteConfirm}
+                onChange={(e) => setDeleteConfirm(e.target.value)}
+                className="flex-1 px-3 py-2 text-xs bg-[#FAF7F2] border border-[#E5DDD0] rounded-lg"
+              />
+              <button
+                type="button"
+                disabled={deleteConfirm.trim() !== 'DELETE'}
+                onClick={handleDeleteAccount}
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#6B1D2F] rounded-lg disabled:opacity-40 cursor-pointer"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                Delete Account
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+};
