@@ -253,3 +253,130 @@ export default function App() {
       persistWorkspaceSafely(stamped);
     },
     [persistWorkspaceSafely]
+  );
+
+  const handleAuthenticatedSuccess = useCallback(
+    (payload: { user: UserProfile; session: SessionData; workspace: UserWorkspaceData }) => {
+      setUser(payload.user);
+      setSession(payload.session);
+      setWorkspace(payload.workspace);
+      setLastSavedAt(payload.workspace.updatedAt);
+      setAuthNotice('');
+      const target = intendedPath || '/dashboard';
+      setIntendedPath(null);
+      applyRoute(target, true, true);
+    },
+    [intendedPath, applyRoute]
+  );
+
+  const handleOpenQuickDemo = async () => {
+    try {
+      const res = await loginDemoStudio();
+      handleAuthenticatedSuccess(res);
+    } catch (err) {
+      setAuthNotice(err instanceof Error ? err.message : 'Unable to launch sample studio.');
+      setAuthMode('login');
+      setPublicView('auth');
+      pushUrl('/login', false);
+    }
+  };
+
+  if (booting) {
+    return (
+      <div className="min-h-screen bg-[#FAF7F2] flex items-center justify-center text-sm text-[#5B4E51]">
+        Loading CareerCraft Studio...
+      </div>
+    );
+  }
+
+  // Protected Route Gate: Unauthenticated visitors cannot view personal career workspace
+  if (!user || !session || !workspace) {
+    if (publicView === 'auth') {
+      return (
+        <AuthView
+          initialMode={authMode}
+          notice={authNotice}
+          onModeChange={(nextMode) => {
+            setAuthMode(nextMode);
+            setAuthNotice('');
+            pushUrl(nextMode === 'login' ? '/login' : '/register', true);
+          }}
+          onBack={() => {
+            setAuthNotice('');
+            setPublicView('landing');
+            pushUrl('/', false);
+          }}
+          onAuthenticated={handleAuthenticatedSuccess}
+        />
+      );
+    }
+
+    return (
+      <LandingPage
+        onOpenAuth={(mode) => {
+          setAuthMode(mode);
+          setAuthNotice('');
+          setPublicView('auth');
+          pushUrl(mode === 'login' ? '/login' : '/register', false);
+        }}
+        onQuickDemo={handleOpenQuickDemo}
+      />
+    );
+  }
+
+  return (
+    <AppShell
+      user={user}
+      activeTab={activeTab}
+      onSelectTab={handleSelectTab}
+      onLogout={() => handleLogout()}
+      lastSavedAt={lastSavedAt}
+    >
+      {storageWarning && (
+        <div
+          role="alert"
+          className="mb-5 px-4 py-3 rounded-lg bg-[#6B1D2F]/10 border border-[#6B1D2F]/35 text-xs font-medium text-[#6B1D2F] flex items-center justify-between gap-3"
+        >
+          <span>{storageWarning}</span>
+          <button
+            type="button"
+            onClick={() => setStorageWarning('')}
+            className="underline cursor-pointer shrink-0"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+
+      {activeTab === 'dashboard' && (
+        <DashboardView user={user} workspace={workspace} onNavigate={handleSelectTab} />
+      )}
+      {activeTab === 'resume' && (
+        <ResumeBuilderView
+          workspace={workspace}
+          includeContactInExports={user.privacySettings.includeContactInExports}
+          onUpdateWorkspace={handleUpdateWorkspace}
+        />
+      )}
+      {activeTab === 'portfolio' && (
+        <PortfolioBuilderView workspace={workspace} onUpdateWorkspace={handleUpdateWorkspace} />
+      )}
+      {activeTab === 'interview' && (
+        <InterviewPrepView workspace={workspace} onUpdateWorkspace={handleUpdateWorkspace} />
+      )}
+      {activeTab === 'planning' && (
+        <CareerPlanningView workspace={workspace} onUpdateWorkspace={handleUpdateWorkspace} />
+      )}
+      {activeTab === 'settings' && (
+        <AccountSettingsView
+          user={user}
+          session={session}
+          workspace={workspace}
+          onUserUpdated={setUser}
+          onWorkspaceReplaced={handleReplaceWorkspace}
+          onAccountDeleted={() => handleLogout()}
+        />
+      )}
+    </AppShell>
+  );
+}
