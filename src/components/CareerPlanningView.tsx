@@ -644,3 +644,219 @@ export const CareerPlanningView: React.FC<CareerPlanningViewProps> = ({
                         onUpdateWorkspace((prev) => ({
                           ...prev,
                           roadmapMilestones: prev.roadmapMilestones.filter((x) => x.id !== m.id),
+                        }))
+                      }
+                      aria-label="Remove milestone"
+                      className="text-[#6B1D2F] cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <section className="lg:col-span-5 bg-white border border-[#E5DDD0] rounded-xl p-5 space-y-5">
+            <h3 className="font-editorial text-xl font-semibold">Learning Goals</h3>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!goalTitle.trim()) return;
+                onUpdateWorkspace(
+                  (prev) => ({
+                    ...prev,
+                    learningGoals: [
+                      ...prev.learningGoals,
+                      {
+                        id: `lg_${Date.now()}`,
+                        title: goalTitle.trim(),
+                        resource: goalResource.trim(),
+                        category: goalCategory.trim() || 'Craft',
+                        progress: 0,
+                        targetDate: '',
+                        status: 'active',
+                      },
+                    ],
+                  }),
+                  `Added learning goal "${goalTitle.trim()}"`
+                );
+                setGoalTitle('');
+                setGoalResource('');
+              }}
+              className="space-y-2.5 p-4 bg-[#FAF7F2] border border-[#E5DDD0] rounded-lg"
+            >
+              <input
+                type="text"
+                required
+                placeholder="Learning Objective *"
+                value={goalTitle}
+                onChange={(e) => setGoalTitle(e.target.value)}
+                className="w-full px-3 py-2 text-xs bg-white border border-[#E5DDD0] rounded-lg"
+              />
+              <div className="grid grid-cols-2 gap-2">
+                <input
+                  type="text"
+                  placeholder="Book / Course / Resource"
+                  value={goalResource}
+                  onChange={(e) => setGoalResource(e.target.value)}
+                  className="px-3 py-2 text-xs bg-white border border-[#E5DDD0] rounded-lg"
+                />
+                <input
+                  type="text"
+                  placeholder="Category"
+                  value={goalCategory}
+                  onChange={(e) => setGoalCategory(e.target.value)}
+                  className="px-3 py-2 text-xs bg-white border border-[#E5DDD0] rounded-lg"
+                />
+              </div>
+              <button
+                type="submit"
+                className="w-full py-2 text-xs font-semibold text-[#FAF7F2] bg-[#6B1D2F] rounded-lg cursor-pointer"
+              >
+                Add Learning Goal
+              </button>
+            </form>
+
+            <div className="space-y-4">
+              {workspace.learningGoals.length === 0 && (
+                <p className="text-xs text-[#5B4E51] py-4 text-center">
+                  No learning goals added yet. Track books, certifications, or structured practice objectives here.
+                </p>
+              )}
+              {workspace.learningGoals.map((g) => (
+                <div key={g.id} className="p-3.5 bg-[#FAF7F2] border border-[#E5DDD0] rounded-lg space-y-2">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <div className="text-sm font-semibold text-[#1F181A]">{g.title}</div>
+                      <div className="text-xs text-[#5B4E51]">
+                        {g.category} {g.resource ? `· ${g.resource}` : ''}
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onUpdateWorkspace((prev) => ({
+                          ...prev,
+                          learningGoals: prev.learningGoals.filter((x) => x.id !== g.id),
+                        }))
+                      }
+                      aria-label="Delete learning goal"
+                      className="text-[#6B1D2F] cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <input
+                      type="range"
+                      min={0}
+                      max={100}
+                      value={g.progress}
+                      onChange={(e) => {
+                        const val = Number(e.target.value);
+                        onUpdateWorkspace((prev) => ({
+                          ...prev,
+                          learningGoals: prev.learningGoals.map((x) =>
+                            x.id === g.id
+                              ? { ...x, progress: val, status: val === 100 ? 'completed' : 'active' }
+                              : x
+                          ),
+                        }));
+                      }}
+                      className="flex-1 accent-[#6B1D2F]"
+                    />
+                    <span className="font-mono text-xs font-semibold tabular-nums w-10 text-right">
+                      {g.progress}%
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        </div>
+      )}
+
+      {/* 3. SKILL ASSESSMENT */}
+      {subTab === 'skills' && (
+        <div className="bg-white border border-[#E5DDD0] rounded-xl p-6 space-y-6">
+          <div className="space-y-1">
+            <h3 className="font-editorial text-xl font-semibold">Skill Assessment Matrix</h3>
+            <p className="text-xs text-[#5B4E51]">
+              Evaluate your current competency level (1–5) against your target level to spot growth priorities.
+            </p>
+          </div>
+
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!skillName.trim()) return;
+              onUpdateWorkspace(
+                (prev) => ({
+                  ...prev,
+                  skillAssessments: [
+                    ...prev.skillAssessments,
+                    {
+                      id: `sa_${Date.now()}`,
+                      name: skillName.trim(),
+                      category: skillCat.trim() || 'Core',
+                      currentLevel: skillCurr,
+                      targetLevel: skillTarget,
+                      evidenceNote: skillEvidence.trim(),
+                      updatedAt: new Date().toISOString(),
+                    },
+                  ],
+                }),
+                `Assessed skill "${skillName.trim()}" (${skillCurr}/5)`
+              );
+              setSkillName('');
+              setSkillEvidence('');
+            }}
+            className="grid grid-cols-1 md:grid-cols-6 gap-3 p-4 bg-[#FAF7F2] border border-[#E5DDD0] rounded-lg"
+          >
+            <input
+              type="text"
+              required
+              placeholder="Competency Name *"
+              value={skillName}
+              onChange={(e) => setSkillName(e.target.value)}
+              className="md:col-span-2 px-3 py-2 text-xs bg-white border border-[#E5DDD0] rounded-lg"
+            />
+            <input
+              type="text"
+              placeholder="Category"
+              value={skillCat}
+              onChange={(e) => setSkillCat(e.target.value)}
+              className="px-3 py-2 text-xs bg-white border border-[#E5DDD0] rounded-lg"
+            />
+            <select
+              value={skillCurr}
+              onChange={(e) => setSkillCurr(Number(e.target.value))}
+              className="px-2.5 py-2 text-xs bg-white border border-[#E5DDD0] rounded-lg"
+            >
+              {[1, 2, 3, 4, 5].map((n) => (
+                <option key={n} value={n}>
+                  Current: {n}/5
+                </option>
+              ))}
+            </select>
+            <select
+              value={skillTarget}
+              onChange={(e) => setSkillTarget(Number(e.target.value))}
+              className="px-2.5 py-2 text-xs bg-white border border-[#E5DDD0] rounded-lg"
+            >
+              {[1, 2, 3, 4, 5].map((n) => (
+                <option key={n} value={n}>
+                  Target: {n}/5
+                </option>
+              ))}
+            </select>
+            <button
+              type="submit"
+              className="px-4 py-2 text-xs font-semibold text-[#FAF7F2] bg-[#6B1D2F] rounded-lg cursor-pointer"
+            >
+              Add Skill
+            </button>
+            <input
+              type="text"
