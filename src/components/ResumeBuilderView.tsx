@@ -414,3 +414,210 @@ export const ResumeBuilderView: React.FC<ResumeBuilderViewProps> = ({
                 value={activeResume.title}
                 onChange={(e) => updateActiveResume((r) => ({ ...r, title: e.target.value }))}
                 className="w-full px-3 py-2 text-sm bg-[#FAF7F2] border border-[#E5DDD0] rounded-lg focus:outline-none focus:border-[#6B1D2F]"
+              />
+            </div>
+            <div>
+              <label htmlFor="resume-template" className="block text-xs font-semibold text-[#1F181A] mb-1">
+                Template Style
+              </label>
+              <select
+                id="resume-template"
+                value={activeResume.template}
+                onChange={(e) =>
+                  updateActiveResume((r) => ({
+                    ...r,
+                    template: e.target.value as ResumeTemplateId,
+                  }))
+                }
+                className="w-full px-3 py-2 text-sm bg-[#FAF7F2] border border-[#E5DDD0] rounded-lg focus:outline-none focus:border-[#6B1D2F]"
+              >
+                <option value="editorial-burgundy">Editorial Burgundy</option>
+                <option value="ivory-classic">Ivory Classic</option>
+                <option value="executive-slate">Executive Slate</option>
+              </select>
+            </div>
+          </div>
+
+          {/* Section Tabs */}
+          <div className="flex flex-wrap gap-1.5 p-1.5 bg-[#F3EDE2] border border-[#E5DDD0] rounded-xl">
+            {EDITOR_TABS.map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
+                  activeTab === tab.id
+                    ? 'bg-[#6B1D2F] text-[#FAF7F2]'
+                    : 'text-[#5B4E51] hover:text-[#1F181A] hover:bg-white/60'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
+          {/* Tab Panel */}
+          <div className="bg-white border border-[#E5DDD0] rounded-xl p-5 md:p-6 space-y-5">
+            {activeTab === 'personal' && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-semibold mb-1">Full Name *</label>
+                  <input
+                    type="text"
+                    value={activeResume.personal.fullName}
+                    onChange={(e) =>
+                      updateActiveResume((r) => ({
+                        ...r,
+                        personal: { ...r.personal, fullName: e.target.value },
+                      }))
+                    }
+                    className="w-full px-3 py-2 text-sm bg-[#FAF7F2] border border-[#E5DDD0] rounded-lg"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold mb-1">Headline / Target Title *</label>
+                  <input
+                    type="text"
+                    value={activeResume.personal.jobTitle}
+                    onChange={(e) =>
+                      updateActiveResume((r) => ({
+                        ...r,
+                        personal: { ...r.personal, jobTitle: e.target.value },
+                      }))
+                    }
+                    className="w-full px-3 py-2 text-sm bg-[#FAF7F2] border border-[#E5DDD0] rounded-lg"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold mb-1">Email *</label>
+                  <input
+                    type="email"
+                    value={activeResume.personal.email}
+                    onChange={(e) =>
+                      updateActiveResume((r) => ({
+                        ...r,
+                        personal: { ...r.personal, email: e.target.value },
+                      }))
+                    }
+                    className={`w-full px-3 py-2 text-sm bg-[#FAF7F2] border rounded-lg ${
+                      emailInvalid ? 'border-[#6B1D2F]' : 'border-[#E5DDD0]'
+                    }`}
+                  />
+                  {emailInvalid && <p className="text-[11px] text-[#6B1D2F] mt-1">Enter a valid email address.</p>}
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold mb-1">Phone</label>
+                  <input
+                    type="text"
+                    value={activeResume.personal.phone}
+                    onChange={(e) =>
+                      updateActiveResume((r) => ({
+                        ...r,
+                        personal: { ...r.personal, phone: e.target.value },
+                      }))
+                    }
+                    className="w-full px-3 py-2 text-sm bg-[#FAF7F2] border border-[#E5DDD0] rounded-lg"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold mb-1">Location</label>
+                  <input
+                    type="text"
+                    value={activeResume.personal.location}
+                    onChange={(e) =>
+                      updateActiveResume((r) => ({
+                        ...r,
+                        personal: { ...r.personal, location: e.target.value },
+                      }))
+                    }
+                    className="w-full px-3 py-2 text-sm bg-[#FAF7F2] border border-[#E5DDD0] rounded-lg"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold mb-1">Portfolio / Website</label>
+                  <input
+                    type="text"
+                    value={activeResume.personal.website}
+                    onChange={(e) =>
+                      updateActiveResume((r) => ({
+                        ...r,
+                        personal: { ...r.personal, website: e.target.value },
+                      }))
+                    }
+                    className={`w-full px-3 py-2 text-sm bg-[#FAF7F2] border rounded-lg ${
+                      websiteInvalid ? 'border-[#6B1D2F]' : 'border-[#E5DDD0]'
+                    }`}
+                  />
+                  {websiteInvalid && <p className="text-[11px] text-[#6B1D2F] mt-1">Enter a valid URL (e.g. https://...).</p>}
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="block text-xs font-semibold mb-1">LinkedIn / Profile URL</label>
+                  <input
+                    type="text"
+                    value={activeResume.personal.linkedin}
+                    onChange={(e) =>
+                      updateActiveResume((r) => ({
+                        ...r,
+                        personal: { ...r.personal, linkedin: e.target.value },
+                      }))
+                    }
+                    className={`w-full px-3 py-2 text-sm bg-[#FAF7F2] border rounded-lg ${
+                      linkedinInvalid ? 'border-[#6B1D2F]' : 'border-[#E5DDD0]'
+                    }`}
+                  />
+                  {linkedinInvalid && (
+                    <p className="text-[11px] text-[#6B1D2F] mt-1">Enter a valid URL (e.g. https://linkedin.com/in/...).</p>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'summary' && (
+              <div className="space-y-2">
+                <label htmlFor="resume-summary" className="block text-xs font-semibold">
+                  Professional Summary (3–4 focused sentences)
+                </label>
+                <textarea
+                  id="resume-summary"
+                  rows={6}
+                  value={activeResume.summary}
+                  onChange={(e) => updateActiveResume((r) => ({ ...r, summary: e.target.value }))}
+                  placeholder="Summarize your core domain strengths, leadership scope, and measurable impact..."
+                  className="w-full px-3.5 py-2.5 text-sm bg-[#FAF7F2] border border-[#E5DDD0] rounded-lg focus:outline-none focus:border-[#6B1D2F]"
+                />
+                <p className="font-mono text-[11px] text-[#5B4E51] tabular-nums">
+                  {activeResume.summary.trim().length} characters
+                </p>
+              </div>
+            )}
+
+            {activeTab === 'experience' && (
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-sm font-semibold">Work Experience ({activeResume.experience.length})</h3>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateActiveResume((r) => ({
+                        ...r,
+                        experience: [
+                          ...r.experience,
+                          {
+                            id: `exp_${Date.now()}`,
+                            role: '',
+                            company: '',
+                            location: '',
+                            startDate: '',
+                            endDate: '',
+                            current: false,
+                            highlights: [''],
+                          },
+                        ],
+                      }))
+                    }
+                    className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-[#FAF7F2] bg-[#6B1D2F] rounded-lg cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    Add Role
+                  </button>
+                </div>
