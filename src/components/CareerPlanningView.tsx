@@ -1075,3 +1075,218 @@ export const CareerPlanningView: React.FC<CareerPlanningViewProps> = ({
                     </p>
                   )}
                   {cn.questionsToAsk && (
+                    <p className="text-xs text-[#6B1D2F]">Ask: {cn.questionsToAsk}</p>
+                  )}
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* Networking Contacts */}
+          <section className="bg-white border border-[#E5DDD0] rounded-xl p-5 space-y-5">
+            <h3 className="font-editorial text-xl font-semibold">Networking Contact Manager</h3>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                setContactError('');
+                if (!contactName.trim()) return;
+                if (contactEmail.trim() && !isValidEmail(contactEmail)) {
+                  setContactError('Enter a valid contact email address or leave blank.');
+                  return;
+                }
+                onUpdateWorkspace(
+                  (prev) => ({
+                    ...prev,
+                    contacts: [
+                      {
+                        id: `con_${Date.now()}`,
+                        name: contactName.trim(),
+                        role: contactRole.trim(),
+                        company: contactCompany.trim(),
+                        email: contactEmail.trim(),
+                        relationship: contactRelationship.trim() || 'Professional Connection',
+                        lastContacted: new Date().toISOString().slice(0, 10),
+                        nextAction: contactNext.trim(),
+                        notes: contactNotes.trim(),
+                      },
+                      ...prev.contacts,
+                    ],
+                  }),
+                  `Added networking contact ${contactName.trim()}`
+                );
+                setContactName('');
+                setContactRole('');
+                setContactCompany('');
+                setContactEmail('');
+                setContactRelationship('Professional Connection');
+                setContactNext('');
+                setContactNotes('');
+              }}
+              className="space-y-2.5 p-4 bg-[#FAF7F2] border border-[#E5DDD0] rounded-lg"
+            >
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <input
+                  type="text"
+                  required
+                  placeholder="Contact Name *"
+                  value={contactName}
+                  onChange={(e) => setContactName(e.target.value)}
+                  className="px-3 py-2 text-xs bg-white border border-[#E5DDD0] rounded-lg"
+                />
+                <input
+                  type="text"
+                  placeholder="Role"
+                  value={contactRole}
+                  onChange={(e) => setContactRole(e.target.value)}
+                  className="px-3 py-2 text-xs bg-white border border-[#E5DDD0] rounded-lg"
+                />
+                <input
+                  type="text"
+                  placeholder="Company"
+                  value={contactCompany}
+                  onChange={(e) => setContactCompany(e.target.value)}
+                  className="px-3 py-2 text-xs bg-white border border-[#E5DDD0] rounded-lg"
+                />
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <input
+                  type="email"
+                  placeholder="Email (optional)"
+                  value={contactEmail}
+                  onChange={(e) => setContactEmail(e.target.value)}
+                  className="px-3 py-2 text-xs bg-white border border-[#E5DDD0] rounded-lg"
+                />
+                <input
+                  type="text"
+                  placeholder="Relationship (e.g. Mentor, Former Peer)"
+                  value={contactRelationship}
+                  onChange={(e) => setContactRelationship(e.target.value)}
+                  className="px-3 py-2 text-xs bg-white border border-[#E5DDD0] rounded-lg"
+                />
+              </div>
+              <input
+                type="text"
+                placeholder="Next outreach action (e.g. Share portfolio link)"
+                value={contactNext}
+                onChange={(e) => setContactNext(e.target.value)}
+                className="w-full px-3 py-2 text-xs bg-white border border-[#E5DDD0] rounded-lg"
+              />
+              <input
+                type="text"
+                placeholder="Context or conversation notes (optional)"
+                value={contactNotes}
+                onChange={(e) => setContactNotes(e.target.value)}
+                className="w-full px-3 py-2 text-xs bg-white border border-[#E5DDD0] rounded-lg"
+              />
+              {contactError && <p className="text-xs font-medium text-[#6B1D2F]">{contactError}</p>}
+              <button
+                type="submit"
+                className="w-full py-2 text-xs font-semibold text-[#FAF7F2] bg-[#6B1D2F] rounded-lg cursor-pointer"
+              >
+                Add Contact
+              </button>
+            </form>
+
+            <div className="divide-y divide-[#E5DDD0]">
+              {workspace.contacts.length === 0 && (
+                <p className="text-xs text-[#5B4E51] py-4 text-center">
+                  No networking contacts added yet. Record mentors, peers, and outreach follow-ups above.
+                </p>
+              )}
+              {workspace.contacts.map((c) => (
+                <div key={c.id} className="py-3 flex items-start justify-between gap-3">
+                  <div className="space-y-0.5">
+                    <div className="text-sm font-semibold text-[#1F181A]">
+                      {c.name}{' '}
+                      <span className="text-xs font-normal text-[#5B4E51]">
+                        {[c.role, c.company].filter(Boolean).length > 0
+                          ? `· ${[c.role, c.company].filter(Boolean).join(' at ')}`
+                          : ''}
+                      </span>
+                    </div>
+                    <div className="text-[11px] text-[#8A692E]">
+                      {[c.relationship, c.email].filter(Boolean).join(' · ')}
+                    </div>
+                    {c.nextAction && <div className="text-xs text-[#6B1D2F]">Next: {c.nextAction}</div>}
+                    {c.notes && <div className="text-xs text-[#5B4E51]">{c.notes}</div>}
+                    <div className="font-mono text-[11px] text-[#5B4E51] tabular-nums">
+                      Last Contacted: {c.lastContacted || '—'}
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onUpdateWorkspace(
+                          (prev) => ({
+                            ...prev,
+                            contacts: prev.contacts.map((x) =>
+                              x.id === c.id
+                                ? { ...x, lastContacted: new Date().toISOString().slice(0, 10) }
+                                : x
+                            ),
+                          }),
+                          `Logged touchpoint with ${c.name}`
+                        )
+                      }
+                      className="px-2 py-1 text-[11px] font-medium bg-[#FAF7F2] border border-[#E5DDD0] hover:border-[#B6914D] rounded cursor-pointer whitespace-nowrap"
+                    >
+                      Contacted Today
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onUpdateWorkspace((prev) => ({
+                          ...prev,
+                          contacts: prev.contacts.filter((x) => x.id !== c.id),
+                        }))
+                      }
+                      aria-label="Delete contact"
+                      className="text-[#6B1D2F] cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        </div>
+      )}
+
+      {/* 5. PROFESSIONAL DEVELOPMENT PLANNER & ACHIEVEMENT TRACKER */}
+      {subTab === 'development' && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+          {/* Professional Development Planner */}
+          <section className="bg-white border border-[#E5DDD0] rounded-xl p-5 space-y-5">
+            <div className="flex items-center justify-between">
+              <h3 className="font-editorial text-xl font-semibold">Professional Development Planner</h3>
+              <span className="font-mono text-xs text-[#6B1D2F] tabular-nums">
+                {workspace.devActivities.reduce((sum, d) => sum + d.hours, 0)} hrs total
+              </span>
+            </div>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!pdTitle.trim()) return;
+                onUpdateWorkspace(
+                  (prev) => ({
+                    ...prev,
+                    devActivities: [
+                      {
+                        id: `dev_${Date.now()}`,
+                        title: pdTitle.trim(),
+                        type: pdType,
+                        hours: pdHours,
+                        date: new Date().toISOString().slice(0, 10),
+                        takeaway: pdTakeaway.trim(),
+                        status: 'planned',
+                      },
+                      ...prev.devActivities,
+                    ],
+                  }),
+                  `Planned PD activity "${pdTitle.trim()}"`
+                );
+                setPdTitle('');
+                setPdTakeaway('');
