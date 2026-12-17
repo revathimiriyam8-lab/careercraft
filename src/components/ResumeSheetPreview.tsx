@@ -85,3 +85,90 @@ export const ResumeSheetPreview: React.FC<ResumeSheetPreviewProps> = ({
                     </div>
                     <div className="font-mono text-[11px] tabular-nums text-[#5B4E51]">
                       {[exp.location, `${exp.startDate || ''} – ${exp.current ? 'Present' : exp.endDate || ''}`.trim()]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    </div>
+                  </div>
+                  {exp.highlights.filter((h) => h.trim()).length > 0 && (
+                    <ul className="list-disc pl-4 space-y-1">
+                      {exp.highlights
+                        .filter((h) => h.trim())
+                        .map((h, i) => (
+                          <li key={i} className={`${compact ? 'text-[11.5px]' : 'text-[12.5px]'} leading-snug text-[#2C2325]`}>
+                            {h}
+                          </li>
+                        ))}
+                    </ul>
+                  )}
+                </div>
+              ))}
+            </div>
+          </section>
+        );
+
+      case 'education':
+        if (resume.education.length === 0) return null;
+        return (
+          <section key={key} className="space-y-2">
+            <h3 className={`text-[11px] font-semibold uppercase tracking-[0.14em] border-b border-[#E5DDD0] pb-1 ${accentText}`}>
+              {SECTION_LABELS[key]}
+            </h3>
+            <div className="space-y-2">
+              {resume.education.map((edu) => (
+                <div key={edu.id} className="flex flex-wrap items-baseline justify-between gap-2">
+                  <div>
+                    <div className={`${compact ? 'text-[12px]' : 'text-[13px]'} font-semibold text-[#1F181A]`}>
+                      {edu.degree}
+                    </div>
+                    <div className="text-[12px] text-[#5B4E51]">
+                      {edu.institution}
+                      {edu.honors ? ` · ${edu.honors}` : ''}
+                    </div>
+                  </div>
+                  <div className="font-mono text-[11px] tabular-nums text-[#5B4E51]">
+                    {[edu.location, [edu.startDate, edu.endDate].filter(Boolean).join('–')].filter(Boolean).join(' · ')}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        );
+
+      case 'skills':
+        if (resume.skills.length === 0) return null;
+        return (
+          <section key={key} className="space-y-1.5">
+            <h3 className={`text-[11px] font-semibold uppercase tracking-[0.14em] border-b border-[#E5DDD0] pb-1 ${accentText}`}>
+              {SECTION_LABELS[key]}
+            </h3>
+            <p className={`${compact ? 'text-[11.5px]' : 'text-[12.5px]'} leading-relaxed text-[#2C2325]`}>
+              {resume.skills.map((s) => `${s.name} (${s.level})`).join(' · ')}
+            </p>
+          </section>
+        );
+
+      case 'projects':
+        if (resume.projects.length === 0) return null;
+        return (
+          <section key={key} className="space-y-2">
+            <h3 className={`text-[11px] font-semibold uppercase tracking-[0.14em] border-b border-[#E5DDD0] pb-1 ${accentText}`}>
+              {SECTION_LABELS[key]}
+            </h3>
+            <div className="space-y-2">
+              {resume.projects.map((p) => {
+                const safeHref = sanitizeExternalUrl(p.url);
+                return (
+                  <div key={p.id} className="space-y-0.5">
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <span className={`${compact ? 'text-[12px]' : 'text-[13px]'} font-semibold text-[#1F181A]`}>
+                        {p.name}
+                        {p.role ? <span className="font-normal text-[#5B4E51]"> · {p.role}</span> : null}
+                      </span>
+                      {safeHref && (
+                        <span className="font-mono text-[10.5px] text-[#5B4E51]">{p.url}</span>
+                      )}
+                    </div>
+                    {p.summary && (
+                      <p className={`${compact ? 'text-[11.5px]' : 'text-[12.5px]'} text-[#2C2325]`}>{p.summary}</p>
+                    )}
+                    {p.impact && (
